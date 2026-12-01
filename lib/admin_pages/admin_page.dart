@@ -6,7 +6,6 @@ import 'package:rooster/data/populate_data.dart' as p;
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/repo/firestore_helper.dart';
 import 'package:rooster/service/dbs.dart';
-// import 'package:rooster/util/admin_helper.dart';
 import 'package:rooster/util/app_mixin.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
