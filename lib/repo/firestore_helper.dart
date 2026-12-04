@@ -221,38 +221,22 @@ class FirestoreHelper with AppMixin implements Dbs {
 
   ///--------------------------
   @override
-  Future<LastRosterFinal> saveLastRosterFinal() async {
-    LastRosterFinal lrf = LastRosterFinal(
-        at: DateTime.now(),
-        by: AppData.instance.getTrainer().pk,
-        year: AppData.instance.getActiveYear(),
-        month: AppData.instance.getActiveMonth());
+  Future<DateTime> getLastFinalSpreadsheetDate() async {
+    DateTime result = DateTime.now();
 
-    CollectionReference colRef = collectionRef(FsCol.metadata);
+    bool found = false;
+    DateTime now = DateTime.now();
+    DateTime date = DateTime(now.year, now.month + 2, 1);
 
-    try {
-      await colRef.doc('last_published').set(lrf.toMap());
-      _handleSucces(LogAction.finalizeSpreadsheet);
-    } catch (ex, stackTrace) {
-      handleError(ex, stackTrace);
-    }
-
-    return lrf;
-  }
-
-  ///--------------------------
-  @override
-  Future<LastRosterFinal?> getLastRosterFinal() async {
-    LastRosterFinal? result;
-
-    CollectionReference colRef = collectionRef(FsCol.metadata);
-
-    late DocumentSnapshot snapshot;
-    try {
-      snapshot = await colRef.doc('last_published').get();
-      result = LastRosterFinal.fromMap(snapshot.data() as Map<String, dynamic>);
-    } catch (ex, stackTrace) {
-      handleError(ex, stackTrace);
+    while (!found) {
+      FsSpreadsheet? fsSpreadsheet =
+          await retrieveSpreadsheet(year: date.year, month: date.month);
+      if (fsSpreadsheet != null && fsSpreadsheet.isFinal) {
+        result = DateTime(fsSpreadsheet.year, fsSpreadsheet.month, 1);
+        found = true;
+      } else {
+        date = DateTime(date.year, date.month - 1, 1);
+      }
     }
 
     return result;
@@ -302,9 +286,9 @@ class FirestoreHelper with AppMixin implements Dbs {
     CollectionReference colRef = collectionRef(FsCol.mail);
 
     Map<String, dynamic> map = {};
-    map['to'] = _buildEmailAdresList(toList);
-    map['cc'] = _buildEmailAdresList(ccList);
-    map['message'] = _buildEmailMessageMap(subject, html);
+    map['to'] = buildEmailAdresList(toList);
+    map['cc'] = buildEmailAdresList(ccList);
+    map['message'] = buildEmailMessageMap(subject, html);
 
     await colRef
         .add(map)
@@ -391,11 +375,11 @@ class FirestoreHelper with AppMixin implements Dbs {
   @override
   Future<void> importTrainerData(List<Map<String, dynamic>> trainers,
       List<Map<String, dynamic>> schemas) async {
-    await _importTrainers(trainers);
-    await _importSchemas(schemas);
+    await importTrainers(trainers);
+    await importSchemas(schemas);
   }
 
-  Future<void> _importTrainers(List<Map<String, dynamic>> trainers) async {
+  Future<void> importTrainers(List<Map<String, dynamic>> trainers) async {
     CollectionReference colRefTrainers = collectionRef(FsCol.trainer);
     try {
       for (Map<String, dynamic> map in trainers) {
@@ -409,7 +393,7 @@ class FirestoreHelper with AppMixin implements Dbs {
     }
   }
 
-  Future<void> _importSchemas(List<Map<String, dynamic>> schemas) async {
+  Future<void> importSchemas(List<Map<String, dynamic>> schemas) async {
     CollectionReference colRefTrainers = collectionRef(FsCol.schemas);
     try {
       for (Map<String, dynamic> map in schemas) {
@@ -425,14 +409,14 @@ class FirestoreHelper with AppMixin implements Dbs {
 
   ///============ private methods --------
 
-  Map<String, dynamic> _buildEmailMessageMap(String subject, String html) {
+  Map<String, dynamic> buildEmailMessageMap(String subject, String html) {
     Map<String, dynamic> msgMap = {};
     msgMap['subject'] = subject;
     msgMap['html'] = html;
     return msgMap;
   }
 
-  List<String> _buildEmailAdresList(List<Trainer> trainerList) {
+  List<String> buildEmailAdresList(List<Trainer> trainerList) {
     List<String> toList = [];
     for (Trainer trainer in trainerList) {
       if (trainer.email.isNotEmpty) {
@@ -470,7 +454,7 @@ class FirestoreHelper with AppMixin implements Dbs {
     return trainerSchema;
   }
 
-  void _saveError(String errMsg, String trace) {
+  void saveError(String errMsg, String trace) {
     CollectionReference colRef = collectionRef(FsCol.error);
 
     Map<String, dynamic> map = {
@@ -479,14 +463,14 @@ class FirestoreHelper with AppMixin implements Dbs {
       'trace': trace,
     };
 
-    String id = _uniqueDocId();
+    String id = uniqueDocId();
     colRef.doc(id).set(map);
   }
 
   ///--------------------------------------------
   void handleError(Object? ex, StackTrace stackTrace) {
-    String traceMsg = _buildTraceMsg(stackTrace);
-    _saveError(ex.toString(), traceMsg);
+    String traceMsg = buildTraceMsg(stackTrace);
+    saveError(ex.toString(), traceMsg);
 
     String by = AppData.instance.getTrainer().isEmpty()
         ? ''
@@ -499,7 +483,7 @@ class FirestoreHelper with AppMixin implements Dbs {
     AppEvents.fireErrorEvent(ex.toString());
   }
 
-  String _buildTraceMsg(StackTrace stackTrace) {
+  String buildTraceMsg(StackTrace stackTrace) {
     String traceMsg = '';
     Trace trace = Trace.from(stackTrace).terse;
     List<Frame> frames = trace.frames;
@@ -520,12 +504,12 @@ class FirestoreHelper with AppMixin implements Dbs {
     };
 
     CollectionReference colRef = collectionRef(FsCol.logs);
-    String id = _uniqueDocId();
+    String id = uniqueDocId();
     colRef.doc(id).set(map);
   }
 
   ///----------------
-  String _uniqueDocId() {
+  String uniqueDocId() {
     String id =
         '${AppData.instance.getTrainer().pk}-${DateTime.now().microsecondsSinceEpoch}';
     return id;

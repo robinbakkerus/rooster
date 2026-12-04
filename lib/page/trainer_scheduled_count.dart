@@ -4,10 +4,10 @@ import 'package:rooster/event/app_events.dart';
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/util/app_helper.dart';
 import 'package:rooster/util/app_mixin.dart';
-import 'package:rooster/widget/spreadsheet_top_buttons.dart';
 
 class TrainerScheduledCount extends StatefulWidget {
-  const TrainerScheduledCount({super.key});
+  const TrainerScheduledCount({super.key, required this.spreadSheet});
+  final SpreadSheet spreadSheet;
 
   @override
   State<TrainerScheduledCount> createState() => _TrainerScheduledCountState();
@@ -18,9 +18,6 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
     with AppMixin {
   // varbs
   List<Trainer> _allTrainers = [];
-  SpreadSheet _spreadSheet = SpreadSheet(
-      year: AppData.instance.getActiveYear(),
-      month: AppData.instance.getActiveMonth());
 
   _TrainerScheduledCountState() {
     AppEvents.onSpreadsheetReadyEvent(_onReady);
@@ -53,7 +50,6 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
   //----------------------------
   Widget _buildChild() {
     List<Widget> rows = [];
-    rows.add(const SpreadsheetTopButtons(index: 3));
     rows.add(_buildDataTable());
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
   }
@@ -78,7 +74,7 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
   List<DataColumn> _buildHeader() {
     List<DataColumn> result = [];
 
-    var headerLabels = ['Naam', 'Aantal trainingen '];
+    var headerLabels = ['Naam', 'Totaal ', 'ZAMO'];
     for (String label in headerLabels) {
       result.add(DataColumn(
           label: Text(label,
@@ -105,6 +101,7 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
 
     result.add(_buildTrainerDataCell(trainer));
     result.add(_buildScheduledCountDataCell(trainer));
+    result.add(_buildScheduledZamoCountDataCell(trainer));
 
     return result;
   }
@@ -114,15 +111,35 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
   }
 
   DataCell _buildScheduledCountDataCell(Trainer trainer) {
-    return DataCell(Text(_scheduledCount(trainer).toString()));
+    return DataCell(Center(child: Text(_scheduledCount(trainer).toString())));
+  }
+
+  DataCell _buildScheduledZamoCountDataCell(Trainer trainer) {
+    int count = _scheduledZamoCount(trainer);
+    Widget text = count > 0 ? Center(child: Text(count.toString())) : Text('');
+    return DataCell(text);
   }
 
   int _scheduledCount(Trainer trainer) {
     int count = 0;
-    for (SheetRow row in _spreadSheet.rows) {
+    for (SheetRow row in widget.spreadSheet.rows) {
       for (RowCell cell in row.rowCells) {
         if (cell.text == trainer.firstName()) {
           count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  int _scheduledZamoCount(Trainer trainer) {
+    int count = 0;
+    for (SheetRow row in widget.spreadSheet.rows) {
+      if (row.date.weekday == DateTime.saturday) {
+        for (RowCell cell in row.rowCells) {
+          if (cell.text == trainer.firstName()) {
+            count++;
+          }
         }
       }
     }
@@ -133,7 +150,6 @@ class _TrainerScheduledCountState extends State<TrainerScheduledCount>
     if (mounted) {
       setState(() {
         _allTrainers = AppData.instance.getAllTrainers();
-        _spreadSheet = AppData.instance.getSpreadsheet();
       });
     }
   }

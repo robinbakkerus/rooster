@@ -2,6 +2,7 @@ import 'package:rooster/controller/app_controler.dart';
 import 'package:rooster/data/app_data.dart';
 import 'package:rooster/event/app_events.dart';
 import 'package:rooster/model/app_models.dart';
+import 'package:rooster/page/trainer_scheduled_count.dart';
 import 'package:rooster/util/app_helper.dart';
 import 'package:rooster/util/app_mixin.dart';
 import 'package:rooster/util/spreadsheet_generator.dart';
@@ -64,7 +65,8 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   //--------------------------------
   Widget? _buildFab() {
-    if (AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty) {
+    if (AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty ||
+        AppData.instance.getSpreadsheet().isSaved == false) {
       if (!_fabVisible) {
         wh.playWhooshSound();
       }
@@ -264,24 +266,52 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             wh.horSpace(10),
-            InkWell(
-                onTap: _onShowSpreadsheetInfo,
-                child: const Icon(
-                  Icons.info_outline,
-                  size: 32,
-                  color: Colors.lightBlue,
-                )),
+            _buildReGenerateButtonIfNeeded(),
+            wh.horSpace(10),
+            _buildInfoButton(),
             wh.horSpace(20),
             _buildActionButton(context),
           ],
         ),
+        wh.verSpace(10),
         _buildFooter(),
       ],
     );
   }
 
+  Widget _buildReGenerateButtonIfNeeded() {
+    if (AppData.instance.getSpreadsheet().status ==
+            SpreadsheetStatus.underConstruction ||
+        AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty) {
+      return OutlinedButton(
+          onPressed: _reGenerateSpreadsheet,
+          child: const Text('Genereer opnieuw'));
+    } else {
+      return Container();
+    }
+  }
+
+  InkWell _buildInfoButton() {
+    return InkWell(
+        onTap: _onShowSpreadsheetInfo,
+        child: const Icon(
+          Icons.info_outline,
+          size: 32,
+          color: Colors.lightBlue,
+        ));
+  }
+
   Widget _buildFooter() {
-    if (_spreadSheet.status == SpreadsheetStatus.opened) {
+    if (_spreadSheet.status == SpreadsheetStatus.underConstruction &&
+        !_spreadSheet.isSaved) {
+      return Row(
+        children: [
+          wh.horSpace(20),
+          Text('Schema is nog NIET opgeslagen',
+              style: const TextStyle(fontSize: 16, color: Colors.orange)),
+        ],
+      );
+    } else if (_spreadSheet.status == SpreadsheetStatus.opened) {
       return Row(
         children: [
           wh.horSpace(40),
@@ -318,8 +348,6 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       return Row(
         children: [
           OutlinedButton(
-              onPressed: _saveNewSpreadsheet, child: const Text('Sla op')),
-          OutlinedButton(
               onPressed: _onConfirmFinalizeSpreadsheet,
               child: const Text('Maak schema definitief ')),
         ],
@@ -327,6 +355,12 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     } else {
       return Container();
     }
+  }
+
+  void _reGenerateSpreadsheet() async {
+    await AppController.instance.regenerateSpreadsheet();
+    AppData.instance.updateSpreadsheet(_spreadSheet);
+    AppEvents.fireSpreadsheetReady();
   }
 
   Widget _buildActionButtonPublishedSpreadsheet() {
@@ -352,6 +386,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     await AppController.instance.updateSpreadsheet(_spreadSheet);
     AppData.instance.getSpreadsheet().status =
         AppData.instance.getOriginalpreadsheet().status;
+    AppData.instance.getSpreadsheet().isSaved = true;
     wh.showSnackbar('Wijzigingen zijn doorgevoerd', color: Colors.lightGreen);
     AppEvents.fireSpreadsheetReady();
   }
@@ -372,8 +407,9 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       child: const Text("Close"),
     ); // set up the AlertDialog
     AlertDialog alert = AlertDialog(
-      title: const Text("Trainer inzet."),
-      content: Text(_getTrainerDeployed()),
+      title: const Text("Trainer: aantal trainingen."),
+      // content: Text(_getTrainerDeployed()),
+      content: TrainerScheduledCount(spreadSheet: _spreadSheet),
       actions: [
         closeButton,
       ],
@@ -404,55 +440,6 @@ Weet je zeker dat je wijzigingen wilt aanbrengen?
       AppData.instance.getSpreadsheet().status = SpreadsheetStatus.opened;
       AppEvents.fireSpreadsheetReady();
     });
-  }
-
-  //---------------------------------
-  String _getTrainerDeployed() {
-    Map<String, int> groupCounts = _countGroups(forZamo: false);
-    Map<String, int> zamoCounts = _countGroups(forZamo: true);
-
-    List<Map<String, int>> list = [];
-
-    for (String key in groupCounts.keys) {
-      list.add({key: groupCounts[key]!});
-    }
-    list.sort((a, b) => b.values.first.compareTo(a.values.first));
-
-    String result = '';
-    for (Map<String, int> map in list) {
-      String key = map.keys.first;
-      result += '\n $key \t ${map[key]}';
-      if (zamoCounts.containsKey(key)) {
-        result += ' (${zamoCounts[key]})';
-      }
-    }
-
-    return result;
-  }
-
-  Map<String, int> _countGroups({required bool forZamo}) {
-    Map<String, int> counts = {};
-
-    int len = _spreadSheet.rows[0].rowCells.length;
-    int start = forZamo ? len - 1 : 0;
-    int end = forZamo ? len : len - 1;
-    for (SheetRow row in _spreadSheet.rows) {
-      for (int c = start; c < end; c++) {
-        if (!row.isExtraRow) {
-          RowCell cell = row.rowCells[c];
-          String txt = cell.text.replaceAll(' ', '');
-          if (txt.isNotEmpty && !txt.startsWith('(')) {
-            if (counts.containsKey(txt)) {
-              int n = counts[txt]!;
-              counts[txt] = n + 1;
-            } else {
-              counts[txt] = 1;
-            }
-          }
-        }
-      }
-    }
-    return counts;
   }
 
   void _makeSpreadFinalAfterConfirm(
@@ -492,15 +479,6 @@ Weet je zeker dat je wijzigingen wilt aanbrengen?
         return alert;
       },
     );
-  }
-
-  void _saveNewSpreadsheet() async {
-    await AppController.instance.updateSpreadsheet(_spreadSheet);
-    AppData.instance.getSpreadsheet().status =
-        AppData.instance.getOriginalpreadsheet().status;
-    wh.showSnackbar('Rooster is opgeslagen, maar nog niet definitief',
-        color: Colors.lightGreen);
-    AppEvents.fireSpreadsheetReady();
   }
 
   bool _areProgramFieldSet() {

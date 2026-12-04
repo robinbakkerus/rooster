@@ -211,7 +211,7 @@ class _AdminPageState extends State<AdminPage> with AppMixin {
               TrainerSchema.fromMap(doc.data() as Map<String, dynamic>);
           if (schema.year < DateTime.now().year ||
               (schema.year == DateTime.now().year &&
-                  schema.month < DateTime.now().month - 4)) {
+                  schema.month < DateTime.now().month - 3)) {
             log('Deleting old schema: ${schema.id}');
             doc.reference.delete();
           }
@@ -232,7 +232,7 @@ class _AdminPageState extends State<AdminPage> with AppMixin {
             FsSpreadsheet.fromMap(doc.data() as Map<String, dynamic>);
         if (spreadsheet.year < DateTime.now().year ||
             (spreadsheet.year == DateTime.now().year &&
-                spreadsheet.month < DateTime.now().month - 4)) {
+                spreadsheet.month < DateTime.now().month - 3)) {
           log('Deleting old spreadsheet: ${spreadsheet.year} ${spreadsheet.month}');
           doc.reference.delete();
         }

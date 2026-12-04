@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rooster/admin_pages/manage_trainers.dart';
-import 'package:rooster/controller/app_controler.dart';
-import 'package:rooster/event/app_events.dart';
 import 'package:rooster/admin_pages/manage_special_days.dart';
 import 'package:rooster/util/app_mixin.dart';
 
@@ -22,9 +20,6 @@ class _SupervisorPageState extends State<SupervisorPage> with AppMixin {
           children: [
             wh.verSpace(10),
             OutlinedButton(
-                onPressed: _updateSpreadsheet,
-                child: const Text('Update spreadsheet')),
-            OutlinedButton(
                 onPressed: _manageSpecialDays,
                 child: const Text('Beheer vakantiedagen/periodes')),
             OutlinedButton(
@@ -39,12 +34,6 @@ class _SupervisorPageState extends State<SupervisorPage> with AppMixin {
   }
 
   //------------------ private -------------------------
-  void _updateSpreadsheet() async {
-    await AppController.instance.regenerateSpreadsheet();
-    wh.popPage(context);
-    // AppEvents.fireShowPage(PageEnum.spreadSheet);
-    AppEvents.fireSpreadsheetReady();
-  }
 
   //-----------------------------
   void _manageSpecialDays() async {

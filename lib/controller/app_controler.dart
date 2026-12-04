@@ -233,11 +233,8 @@ class AppController {
     SpreadSheet updatedSpreadsheet;
 
     await _getAllTrainerDataForThisSpreadsheet();
-
     activeSpreadsheet = await _getTheActiveSpreadsheet();
-
     updatedSpreadsheet = _generateTheSpreadsheet();
-
     AppData.instance.activeTrainingGroups =
         SpreadsheetGenerator.instance.generateActiveTrainingGroups();
 
@@ -251,6 +248,7 @@ class AppController {
           updatedSpreadsheet.rows.add(row);
         }
       }
+      updatedSpreadsheet.isSaved = activeSpreadsheet.isSaved;
     }
 
     AppData.instance.setSpreadsheet(updatedSpreadsheet);
@@ -311,6 +309,8 @@ class AppController {
 
       spreadSheet.rows.add(row);
     }
+
+    spreadSheet.isSaved = true;
     return spreadSheet;
   }
 
@@ -331,7 +331,6 @@ class AppController {
         SpreadsheetGenerator.instance.mapFsSpreadsheetFrom(spreadSheet);
     fsSpreadsheet.isFinal = true;
     await Dbs.instance.saveFsSpreadsheet(fsSpreadsheet);
-    await Dbs.instance.saveLastRosterFinal();
     await _mailSpreadsheetIsFinal(spreadSheet);
   }
 
@@ -365,8 +364,8 @@ class AppController {
   }
 
   ///--------------------
-  Future<LastRosterFinal?> getLastRosterFinal() async {
-    return await Dbs.instance.getLastRosterFinal();
+  Future<DateTime> _getLastFinalSpreadsheetDate() async {
+    return await Dbs.instance.getLastFinalSpreadsheetDate();
   }
 
   Future<bool> importTrainerData(String jsonText) async {
@@ -482,44 +481,33 @@ class AppController {
 
   //-------------------------------------------
   void _setDates() async {
-    DateTime lastActiveDate = await _getLastActiveDate();
+    DateTime lastFinalSpreadsheetDate = await _getLastFinalSpreadheetDate();
 
-    DateTime nextMonth =
-        lastActiveDate.copyWith(month: lastActiveDate.month + 1);
+    DateTime nextMonth = lastFinalSpreadsheetDate.copyWith(
+        month: lastFinalSpreadsheetDate.month + 1);
 
     setActiveDate(nextMonth);
-    AppData.instance.lastActiveDate = lastActiveDate;
+    AppData.instance.lastActiveDate = lastFinalSpreadsheetDate;
 
     // trainer may create 2 months ahead if we are near the end the curr month (day=20), else 1 month ahead
     // admin and hoofdtrainer may create 5 months ahead.
     if (AppData.instance.getTrainer().isSupervisor()) {
       DateTime lastMonth = DateTime.now().day > 15
-          ? AppHelper.instance.addMonths(lastActiveDate, 6)
-          : AppHelper.instance.addMonths(lastActiveDate, 5);
+          ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 6)
+          : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 5);
       AppData.instance.lastMonth = lastMonth;
     } else {
       DateTime lastMonth = DateTime.now().day > 15
-          ? AppHelper.instance.addMonths(lastActiveDate, 2)
-          : AppHelper.instance.addMonths(lastActiveDate, 1);
+          ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 2)
+          : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 1);
       AppData.instance.lastMonth = lastMonth;
     }
   }
 
   //-------------------------------------------
-  Future<DateTime> _getLastActiveDate() async {
-    DateTime lastActiveDate =
-        DateTime(DateTime.now().year, DateTime.now().month, 1);
-
-    LastRosterFinal? lastRosterFinal = await getLastRosterFinal();
-    if (lastRosterFinal != null) {
-      DateTime lrfDate =
-          DateTime(lastRosterFinal.year, lastRosterFinal.month, 1);
-
-      if (lrfDate.isAfter(lastActiveDate)) {
-        lastActiveDate = lrfDate;
-      }
-    }
-    return lastActiveDate;
+  Future<DateTime> _getLastFinalSpreadheetDate() async {
+    DateTime lastFinalSpreadsheet = await _getLastFinalSpreadsheetDate();
+    return DateTime(lastFinalSpreadsheet.year, lastFinalSpreadsheet.month, 1);
   }
 
   //-------------------------------------------

@@ -18,8 +18,7 @@ abstract class Dbs {
   Future<void> deleteTrainer(Trainer trainer);
   Future<List<String>> getTrainingItems();
   Future<MetaPlanRankValues> getApplyPlanRankValues();
-  Future<LastRosterFinal> saveLastRosterFinal();
-  Future<LastRosterFinal?> getLastRosterFinal();
+  Future<DateTime> getLastFinalSpreadsheetDate();
   Future<void> saveFsSpreadsheet(FsSpreadsheet fsSpreadsheet);
   Future<FsSpreadsheet?> retrieveSpreadsheet(
       {required int year, required int month});

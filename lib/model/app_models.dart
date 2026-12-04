@@ -666,6 +666,7 @@ class SpreadSheet {
   int month = 1;
   SpreadsheetStatus status = SpreadsheetStatus.underConstruction;
   List<SheetRow> rows = [];
+  bool isSaved = false;
 
   void addRow(SheetRow row) {
     rows.add(row);
@@ -812,60 +813,6 @@ class RowCell {
   @override
   String toString() {
     return 'RowCell(rowIndex: $rowIndex, colIndex: $colIndex, ranks: $trainerRanks, text: $text)';
-  }
-}
-
-///----------- LastRosterFinal -----
-
-class LastRosterFinal {
-  final DateTime at;
-  final String by;
-  final int year;
-  final int month;
-  LastRosterFinal({
-    required this.at,
-    required this.by,
-    required this.year,
-    required this.month,
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'at': at.millisecondsSinceEpoch,
-      'by': by,
-      'year': year,
-      'month': month,
-    };
-  }
-
-  factory LastRosterFinal.fromMap(Map<String, dynamic> map) {
-    return LastRosterFinal(
-      at: AppHelper.instance.parseDateTime(map['at'])!,
-      by: map['by'],
-      year: map['year'],
-      month: map['month'],
-    );
-  }
-
-  @override
-  String toString() {
-    return 'LastRosterFinal(at: $at, by: $by, year: $year, month: $month)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is LastRosterFinal &&
-        other.at == at &&
-        other.by == by &&
-        other.year == year &&
-        other.month == month;
-  }
-
-  @override
-  int get hashCode {
-    return at.hashCode ^ by.hashCode ^ year.hashCode ^ month.hashCode;
   }
 }
 

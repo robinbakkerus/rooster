@@ -39,8 +39,8 @@ class Simulator with AppMixin implements Dbs {
   }
 
   @override
-  Future<LastRosterFinal?> getLastRosterFinal() async {
-    return LastRosterFinal(at: DateTime.now(), year: 2025, month: 1, by: 'RB');
+  Future<DateTime> getLastFinalSpreadsheetDate() async {
+    return DateTime.now();
   }
 
   @override
@@ -75,15 +75,6 @@ class Simulator with AppMixin implements Dbs {
   @override
   Future<void> saveFsSpreadsheet(FsSpreadsheet fsSpreadsheet) async {
     return;
-  }
-
-  @override
-  Future<LastRosterFinal> saveLastRosterFinal() async {
-    return LastRosterFinal(
-        at: DateTime.now(),
-        by: AppData.instance.getTrainer().pk,
-        year: AppData.instance.getActiveYear(),
-        month: AppData.instance.getActiveMonth());
   }
 
   @override
