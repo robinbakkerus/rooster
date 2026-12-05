@@ -122,9 +122,8 @@ class _SyncTrainerDataState extends State<SyncTrainerData> with AppMixin {
 
   //----------------------------------------
   Future<String> _getSchemasAsJson() async {
-    DateTime nextMonth =
-        DateTime.now().copyWith(month: DateTime.now().month + 1);
-    AppController.instance.setActiveDate(nextMonth);
+    DateTime usedate = DateTime(2026, 12, 1);
+    AppController.instance.setActiveDate(usedate);
 
     List<TrainerData> trainerData =
         await AppController.instance.getAllTrainerData();

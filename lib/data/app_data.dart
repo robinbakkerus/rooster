@@ -96,6 +96,12 @@ class AppData {
 
   void setAllTrainerData(List<TrainerData> allTrainerDataList) {
     _allTrainerData = allTrainerDataList;
+    for (TrainerData trainerData in _allTrainerData) {
+      Trainer trainer = trainerData.trainer;
+      trainer.availableData = trainerData.trainerSchemas.trainerAvailableList
+          .map((availableData) => availableData.clone())
+          .toList();
+    }
   }
 
   TrainerData getTrainerDataForTrainer(Trainer trainer) {

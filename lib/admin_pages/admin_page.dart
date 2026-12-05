@@ -2,6 +2,8 @@ import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rooster/admin_pages/sync_trainer_data.dart';
+import 'package:rooster/data/app_data.dart';
 import 'package:rooster/data/populate_data.dart' as p;
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/repo/firestore_helper.dart';
@@ -51,6 +53,9 @@ class _AdminPageState extends State<AdminPage> with AppMixin {
                 onPressed: _addMetaData, child: const Text('Add MetaData')),
             OutlinedButton(
                 onPressed: _sendEmail, child: const Text('Send email')),
+            OutlinedButton(
+                onPressed: _syncTrainerData,
+                child: Text(_syncTrainerDataMsg())),
             // OutlinedButton(
             //     onPressed: _sendAccessCodes,
             //     child: const Text('Email accesscodes')),
@@ -280,6 +285,17 @@ class _AdminPageState extends State<AdminPage> with AppMixin {
   Future<void> _addTrainingGroups() async {
     List<TrainingGroup> groups = p.allTrainingGroups();
     Dbs.instance.saveTrainingGroups(groups);
+  }
+
+//-----------------------------
+  void _syncTrainerData() {
+    wh.pushPage(context, SyncTrainerData(runModus: AppData.instance.runMode));
+  }
+
+  String _syncTrainerDataMsg() {
+    return AppData.instance.runMode == RunMode.prod
+        ? 'PROD: Synchronize Trainer data, download'
+        : 'ACC: Synchronize Trainer data upload';
   }
 
   /*****************************************************  

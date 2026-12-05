@@ -100,7 +100,8 @@ Trainer _buildTrainer(
         TrainerPref(paramName: Groep.sg.name, value: sg),
         TrainerPref(paramName: Groep.zomer.name, value: zomer),
       ],
-      roles: roles);
+      roles: roles,
+      availableData: []);
 }
 
 List<TrainerSchema> allSchemas = [

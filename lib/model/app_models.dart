@@ -139,6 +139,7 @@ class Trainer {
   String originalEmail;
   List<TrainerPref> prefValues = [];
   final String roles;
+  List<AvailableData> availableData = [];
 
   Trainer({
     required this.accessCode,
@@ -149,19 +150,20 @@ class Trainer {
     required this.originalEmail,
     required this.prefValues,
     required this.roles,
+    required this.availableData,
   });
 
   Trainer clone() {
     return Trainer(
-      accessCode: accessCode,
-      originalAccessCode: originalAccessCode,
-      pk: pk,
-      fullname: fullname,
-      email: email,
-      originalEmail: originalEmail,
-      prefValues: prefValues.map((e) => e.clone()).toList(),
-      roles: roles,
-    );
+        accessCode: accessCode,
+        originalAccessCode: originalAccessCode,
+        pk: pk,
+        fullname: fullname,
+        email: email,
+        originalEmail: originalEmail,
+        prefValues: prefValues.map((e) => e.clone()).toList(),
+        roles: roles,
+        availableData: availableData.map((e) => e.clone()).toList());
   }
 
   Trainer copyWith({
@@ -173,18 +175,20 @@ class Trainer {
     String? originalEmail,
     List<TrainerPref>? prefValues,
     String? roles,
+    List<AvailableData>? availableData,
   }) {
     return Trainer(
-      accessCode: accessCode ?? this.accessCode,
-      originalAccessCode: originalAccessCode ?? this.originalAccessCode,
-      pk: pk ?? this.pk,
-      fullname: fullname ?? this.fullname,
-      email: email ?? this.email,
-      originalEmail: originalEmail ?? this.originalEmail,
-      prefValues:
-          prefValues ?? this.prefValues.map((e) => e.copyWith()).toList(),
-      roles: roles ?? this.roles,
-    );
+        accessCode: accessCode ?? this.accessCode,
+        originalAccessCode: originalAccessCode ?? this.originalAccessCode,
+        pk: pk ?? this.pk,
+        fullname: fullname ?? this.fullname,
+        email: email ?? this.email,
+        originalEmail: originalEmail ?? this.originalEmail,
+        prefValues:
+            prefValues ?? this.prefValues.map((e) => e.copyWith()).toList(),
+        roles: roles ?? this.roles,
+        availableData:
+            availableData ?? this.availableData.map((e) => e.clone()).toList());
   }
 
   Map<String, dynamic> toMap() {
@@ -197,21 +201,22 @@ class Trainer {
       'originalEmail': originalEmail,
       'prefValues': prefValues.map((x) => x.toMap()).toList(),
       'roles': roles,
+      //we dont store the trainerSchemas in the db, because they are stored in a separate collection
     };
   }
 
   factory Trainer.fromMap(Map<String, dynamic> map) {
     return Trainer(
-      accessCode: map['accessCode'],
-      originalAccessCode: map['originalAccessCode'],
-      pk: map['pk'],
-      fullname: map['fullname'],
-      email: map['email'],
-      originalEmail: map['originalEmail'],
-      prefValues: List<TrainerPref>.from(
-          map['prefValues']?.map((x) => TrainerPref.fromMap(x))),
-      roles: map['roles'],
-    );
+        accessCode: map['accessCode'],
+        originalAccessCode: map['originalAccessCode'],
+        pk: map['pk'],
+        fullname: map['fullname'],
+        email: map['email'],
+        originalEmail: map['originalEmail'],
+        prefValues: List<TrainerPref>.from(
+            map['prefValues']?.map((x) => TrainerPref.fromMap(x))),
+        roles: map['roles'],
+        availableData: []);
   }
 
   String toJson() => json.encode(toMap());
@@ -260,7 +265,8 @@ class Trainer {
         email: '',
         originalEmail: '',
         prefValues: [],
-        roles: '');
+        roles: '',
+        availableData: []);
   }
 
   //--- not generated
@@ -333,6 +339,62 @@ class Trainer {
     }
     return AppConstants().maxTrainingCountDefault;
   }
+
+  /// Return available value (0,1,2) for a given date and group
+  int getAvailableAt({required DateTime date, required String groupName}) {
+    int prefDayValue = _getAvailablePrefValueForWeekday(date: date);
+    int prefGroupValue = _getAvailablePrefValueForGroup(groupName: groupName);
+    int prefSchemaValue = _getAvailableSchemaValue(date: date);
+    List<int> values = [prefDayValue, prefGroupValue, prefSchemaValue];
+    if (values.contains(0)) {
+      return 0;
+    } else if (values.contains(2)) {
+      return 2;
+    } else {
+      return 1;
+    }
+  }
+
+  int _getAvailableSchemaValue({required DateTime date}) {
+    int result = 1;
+    for (AvailableData available in availableData) {
+      if (available.day == date.day) {
+        result = available.value;
+        break;
+      }
+    }
+    return result;
+  }
+
+  int _getAvailablePrefValueForGroup({required String groupName}) {
+    if (groupName.isEmpty || groupName == '*') {
+      return 1;
+    }
+
+    int result = 0;
+    for (TrainerPref pref in prefValues) {
+      if (pref.paramName.toLowerCase() == groupName.toLowerCase()) {
+        result = pref.value;
+      }
+    }
+
+    return result;
+  }
+
+  int _getAvailablePrefValueForWeekday({required DateTime date}) {
+    int result = 0;
+    String weekDayStr = AppHelper.instance
+        .weekDayStringFromWeekday(
+            weekday: date.weekday, locale: AppConstants().localNL)
+        .toLowerCase();
+    for (TrainerPref pref in prefValues) {
+      if (pref.paramName.toLowerCase() == weekDayStr.toLowerCase()) {
+        result = pref.value;
+      }
+    }
+
+    return result;
+  }
 }
 
 /// ----- TrainerSchemas ------------------------------
@@ -387,6 +449,22 @@ class TrainerSchema {
         isNew: map['isNew'],
         created: AppHelper.instance.parseDateTime(map['created']),
         modified: AppHelper.instance.parseDateTime(map['modified']));
+  }
+
+  TrainerSchema clone() {
+    return TrainerSchema(
+      id: id,
+      trainerPk: trainerPk,
+      year: year,
+      month: month,
+      trainerAvailableList: trainerAvailableList
+          .map((available) =>
+              AvailableData(day: available.day, value: available.value))
+          .toList(),
+      isNew: isNew,
+      created: created,
+      modified: modified,
+    );
   }
 
   @override

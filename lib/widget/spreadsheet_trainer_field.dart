@@ -150,18 +150,33 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
   }
 
   Widget _buildDropdown() {
-    const topVal = '... Trainers';
-    List<String> trainerList = [topVal];
-    final valueNotifier = ValueNotifier<String?>(null);
-    trainerList.addAll(
-        AppData.instance.getAllTrainers().map((e) => e.firstName()).toList());
+    final valueNotifier = ValueNotifier<Widget?>(null);
 
-    var items = trainerList.map((item) {
-      return DropdownItem(
-        value: item,
-        child: Text(item),
+    List<DropdownItem<Widget>> items = [];
+    for (var trainer in AppData.instance.getAllTrainers()) {
+      int available = trainer.getAvailableAt(
+          date: widget.sheetRow.date, groupName: widget.groupName);
+
+      TextStyle style = available == 1
+          ? const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)
+          : available == 2
+              ? const TextStyle(
+                  color: Colors.brown, fontWeight: FontWeight.bold)
+              : const TextStyle(color: Colors.red, fontWeight: FontWeight.bold);
+
+      Widget trainerName = available == 1
+          ? Text(trainer.firstName(), style: style)
+          : available == 2
+              ? Text('${trainer.firstName()} (alleen als nodig)', style: style)
+              : Text('${trainer.firstName()} (niet beschikbaar)', style: style);
+
+      items.add(
+        DropdownItem(
+          value: trainerName,
+          child: trainerName,
+        ),
       );
-    }).toList();
+    }
 
     return DropdownButton2(
       isExpanded: true,
@@ -186,7 +201,12 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
 
   void _onDropdownSelected(Object? value) {
     setState(() {
-      _textTextCtrl.text = value.toString();
+      Text textWidget = value as Text;
+      String selectedTrainerName = textWidget.data ?? '';
+      if (selectedTrainerName.contains('(')) {
+        selectedTrainerName = selectedTrainerName.split('(')[0].trim();
+      }
+      _textTextCtrl.text = selectedTrainerName;
     });
   }
 

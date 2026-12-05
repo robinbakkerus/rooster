@@ -285,22 +285,6 @@ class AppHelper with AppMixin {
     }
   }
 
-  ///--------------------
-  int getAvailability(Trainer trainer, int day) {
-    TrainerData? trainerData = AppData.instance
-        .getAllTrainerData()
-        .firstWhereOrNull((e) => e.trainer == trainer);
-
-    if (trainerData != null && !trainerData.trainerSchemas.isEmpty()) {
-      AvailableData? availableData = trainerData
-          .trainerSchemas.trainerAvailableList
-          .firstWhereOrNull((e) => e.day == day);
-      return availableData?.value ?? 0;
-    } else {
-      return 0;
-    }
-  }
-
   ///---------------------------------------------
   Trainer findTrainerByFirstName(String name) {
     Trainer? trainer = AppData.instance.getAllTrainers().firstWhereOrNull(

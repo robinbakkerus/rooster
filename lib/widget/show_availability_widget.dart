@@ -90,18 +90,20 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
       bool addRow = AppHelper.instance
           .addSchemaEditRow(date, AppData.instance.getTrainer());
       if (addRow) {
-        result.add(DataRow(cells: _buildDataCells(day: date.day)));
+        result.add(DataRow(
+            cells: _buildDataCells(trainer: widget.trainer, date: date)));
       }
     }
 
     return result;
   }
 
-  List<DataCell> _buildDataCells({required int day}) {
+  List<DataCell> _buildDataCells(
+      {required Trainer trainer, required DateTime date}) {
     List<DataCell> result = [];
 
-    result.add(_buildDateDataCell(day: day));
-    result.add(_buildAvailableDataCell(day: day));
+    result.add(_buildDateDataCell(day: date.day));
+    result.add(_buildAvailableDataCell(trainer: widget.trainer, date: date));
 
     return result;
   }
@@ -113,10 +115,11 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
     return DataCell(Text(label));
   }
 
-  DataCell _buildAvailableDataCell({required int day}) {
+  DataCell _buildAvailableDataCell(
+      {required Trainer trainer, required DateTime date}) {
     int avail = 0;
     if (_isSchemaEntered()) {
-      avail = AppHelper.instance.getAvailability(widget.trainer, day);
+      avail = trainer.getAvailableAt(date: date, groupName: '*'); //todo jrb
     } else {
       avail = 1;
     }
