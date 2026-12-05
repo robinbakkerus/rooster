@@ -50,7 +50,7 @@ class WidgetHelper {
     List<DataColumn> result = [];
 
     var headerLabels = [label, 'Ja', 'Nee', 'Als nodig'];
-    var colors = [Colors.black, Colors.black, Colors.red, Colors.brown];
+    var colors = [Colors.black, Colors.green, Colors.red, Colors.orange];
 
     for (int i = 0; i < headerLabels.length; i++) {
       result.add(DataColumn(
@@ -331,7 +331,7 @@ class WidgetHelper {
     result.add(
         _buildRadioButtonDataCell(trainer, paramName, 0, Colors.red, viewOnly));
     result.add(_buildRadioButtonDataCell(
-        trainer, paramName, 2, Colors.brown, viewOnly));
+        trainer, paramName, 2, Colors.orange, viewOnly));
 
     return result;
   }
@@ -348,5 +348,23 @@ class WidgetHelper {
       value: value,
       isEditable: !viewOnly,
     ));
+  }
+
+  //-------------------------------
+  Widget buildAvailableWidget(int value) {
+    Color col = value == 0
+        ? Colors.red
+        : value == 1
+            ? Colors.green
+            : Colors.orange; //value == 2
+
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: col,
+      ),
+    );
   }
 }

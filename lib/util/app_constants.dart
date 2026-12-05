@@ -17,7 +17,7 @@ class AppConstants {
   final Color lightRed = const Color(0xffF6AB94);
   final Color lightblue = const Color(0xffBFD9EE);
   final Color lightOrange = const Color(0xffF3EFE3);
-  final Color lightBrown = const Color(0xffEDEAE9);
+  final Color orange = Colors.orange;
   final Color lonuBlauw = const Color(0xff63A7DC);
   final Color lonuExtraDag = const Color(0xfff7cd9c);
   final Color lonuDinsDag = const Color(0xffF1F8E9);

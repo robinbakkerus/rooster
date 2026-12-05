@@ -145,24 +145,24 @@ class _SpreadsheetTrainingColumnState extends State<SpreadsheetTrainingColumn> {
         hint: Text(
           'Kies een training of vul zelf in',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 12,
             color: Colors.grey, //Theme.of(context).hintColor,
           ),
         ),
         items: trainingItems.map((String item) {
           return DropdownItem<String>(
               value: item,
-              height: 40,
+              height: 30,
               child: Text(
                 item,
-                style: TextStyle(fontSize: 14, color: Colors.black),
+                style: TextStyle(fontSize: 12, color: Colors.black),
               ));
         }).toList(),
         valueListenable: valueNotifier,
         onChanged: _onDropdownSelected,
         buttonStyleData: const ButtonStyleData(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          height: 40,
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          height: 30,
           width: 400,
         ),
       ),

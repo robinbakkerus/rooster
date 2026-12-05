@@ -104,7 +104,7 @@ Color _getColorForValue({required int buttonValue}) {
     case 1:
       return Colors.green;
     case 2:
-      return Colors.brown;
+      return Colors.orange;
     default:
       return Colors.grey;
   }

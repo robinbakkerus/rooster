@@ -247,7 +247,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
         : 80;
     return DataCell(Container(
         decoration:
-            BoxDecoration(border: Border.all(width: 0.1, color: c.lightBrown)),
+            BoxDecoration(border: Border.all(width: 0.1, color: c.orange)),
         width: w,
         child: SpreadsheetTrainingColumn(
           key: UniqueKey(),

@@ -77,7 +77,7 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
   List<DataColumn> _buildHeader() {
     List<DataColumn> result = [];
 
-    var headerLabels = ['Naam', 'Ingevuld?', 'x'];
+    var headerLabels = ['Naam', 'Ingevuld?', 'Info'];
     for (String label in headerLabels) {
       result.add(DataColumn(
           label: Text(label,
@@ -123,11 +123,8 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
         SpreadsheetGenerator.instance.getSchemaFromAllTrainerData(trainer);
 
     bool entered = !trainerSchemas.isEmpty();
-    Icon icon = entered
-        ? const Icon(Icons.done, color: Colors.green)
-        : const Icon(Icons.block, color: Colors.red);
-
-    return icon;
+    int avail = entered ? 1 : 0;
+    return wh.buildAvailableWidget(avail);
   }
 
   Widget _buildShowButtonWidget(Trainer trainer) {

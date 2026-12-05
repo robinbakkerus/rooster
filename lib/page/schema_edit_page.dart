@@ -87,7 +87,7 @@ class _SchemaEditPageState extends State<SchemaEditPage> with AppMixin {
                 headingRowHeight: 30,
                 horizontalMargin: 10,
                 headingRowColor:
-                    WidgetStateColor.resolveWith((states) => c.lonuBlauw),
+                    WidgetStateColor.resolveWith((states) => c.lightblue),
                 columnSpacing: colSpace,
                 dataRowMinHeight: 25,
                 dataRowMaxHeight: 40,
@@ -150,7 +150,7 @@ class _SchemaEditPageState extends State<SchemaEditPage> with AppMixin {
     result.add(_buildRadioButtonDataCell(
         day: day,
         value: 2,
-        color: Colors.brown,
+        color: Colors.orange,
         availableValue: availableValue));
 
     return result;

@@ -153,29 +153,18 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
     final valueNotifier = ValueNotifier<Widget?>(null);
 
     List<DropdownItem<Widget>> items = [];
-    for (var trainer in AppData.instance.getAllTrainers()) {
-      int available = trainer.getAvailableAt(
-          date: widget.sheetRow.date, groupName: widget.groupName);
+    final trainers = List<Trainer>.from(AppData.instance.getAllTrainers());
+    trainers.sort((a, b) {
+      int colorOrder(Trainer trainer) {
+        final available = trainer.getAvailableAt(
+            date: widget.sheetRow.date, groupName: widget.groupName);
+        return available == 1 ? 0 : available == 2 ? 1 : 2;
+      }
 
-      TextStyle style = available == 1
-          ? const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)
-          : available == 2
-              ? const TextStyle(
-                  color: Colors.brown, fontWeight: FontWeight.bold)
-              : const TextStyle(color: Colors.red, fontWeight: FontWeight.bold);
-
-      Widget trainerName = available == 1
-          ? Text(trainer.firstName(), style: style)
-          : available == 2
-              ? Text('${trainer.firstName()} (alleen als nodig)', style: style)
-              : Text('${trainer.firstName()} (niet beschikbaar)', style: style);
-
-      items.add(
-        DropdownItem(
-          value: trainerName,
-          child: trainerName,
-        ),
-      );
+      return colorOrder(a).compareTo(colorOrder(b));
+    });
+    for (var trainer in trainers) {
+      _buildTrainerItems(trainer, items);
     }
 
     return DropdownButton2(
@@ -197,6 +186,43 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
         width: 240,
       ),
     );
+  }
+
+  void _buildTrainerItems(Trainer trainer, List<DropdownItem<Widget>> items) {
+    int available = trainer.getAvailableAt(
+        date: widget.sheetRow.date, groupName: widget.groupName);
+
+    Color color = available == 1
+        ? Colors.green
+        : available == 2
+            ? Colors.orange
+            : Colors.red;
+
+    TextStyle style = TextStyle(
+      color: color,
+      // fontWeight: FontWeight.bold,
+      fontSize: 16,
+    );
+
+    Widget trainerWidget = _buildListItem(available, trainer, style);
+
+    items.add(
+      DropdownItem(
+        value: Text(trainer.firstName()),
+        height: 30,
+        child: trainerWidget,
+      ),
+    );
+  }
+
+  Widget _buildListItem(int available, Trainer trainer, TextStyle style) {
+    return Row(children: [
+      wh.horSpace(5),
+      SizedBox(width: 100, child: Text(trainer.firstName(), style: style)),
+      wh.horSpace(5),
+      wh.buildAvailableWidget(available),
+      wh.horSpace(5),
+    ]);
   }
 
   void _onDropdownSelected(Object? value) {

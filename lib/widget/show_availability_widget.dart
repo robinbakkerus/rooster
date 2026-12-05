@@ -56,7 +56,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
         horizontalMargin: 10,
         headingRowColor: WidgetStateColor.resolveWith((states) => c.lightblue),
         columnSpacing: colSpace,
-        dataRowMinHeight: 15,
+        dataRowMinHeight: 16,
         dataRowMaxHeight: 25,
         columns: _buildGridHeader(['Dag', 'Beschikbaar']),
         rows: _buildDataRows(),
@@ -124,22 +124,9 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
       avail = 1;
     }
 
-    Icon icon = _buildIcon(avail);
+    Widget cicle = wh.buildAvailableWidget(avail);
 
-    return DataCell(Center(child: icon));
-  }
-
-  Icon _buildIcon(int value) {
-    Icon icon = const Icon(Icons.done, color: Colors.green);
-    if (value == 0) {
-      icon = const Icon(Icons.block, color: Colors.red);
-    } else if (value == 2) {
-      icon = const Icon(
-        Icons.change_history,
-        color: Colors.brown,
-      );
-    }
-    return icon;
+    return DataCell(Center(child: cicle));
   }
 
   TrainerData _getTrainerData() {
@@ -173,7 +160,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
         horizontalMargin: 10,
         headingRowColor: WidgetStateColor.resolveWith((states) => c.lightblue),
         columnSpacing: colSpace,
-        dataRowMinHeight: 15,
+        dataRowMinHeight: 16,
         dataRowMaxHeight: 25,
         columns: _buildGridHeader(headerLabels),
         rows: rows,
@@ -185,7 +172,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
     List<DataCell> rowCells = [];
     for (String groupName in groupNames) {
       int prefValue = widget.trainer.getPrefValue(paramName: groupName);
-      rowCells.add(DataCell(_buildIcon(prefValue)));
+      rowCells.add(DataCell(wh.buildAvailableWidget(prefValue)));
     }
 
     List<DataRow> result = [];
@@ -197,7 +184,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
     List<DataCell> rowCells = [];
     for (String day in dayNames) {
       int prefValue = widget.trainer.getPrefValue(paramName: day);
-      rowCells.add(DataCell(_buildIcon(prefValue)));
+      rowCells.add(DataCell(wh.buildAvailableWidget(prefValue)));
     }
 
     List<DataRow> result = [];

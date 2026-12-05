@@ -168,7 +168,7 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
 
   Color _buildAvailFieldColor(AvailableCounts cnts) {
     if (cnts.available.isNotEmpty) {
-      return c.lightBrown;
+      return c.orange;
     } else if (cnts.available.isEmpty && cnts.ifNeeded.isEmpty) {
       return c.lightOrange;
     }
