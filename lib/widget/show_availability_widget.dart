@@ -22,7 +22,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
       padding: const EdgeInsets.all(20.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
             Text(
@@ -119,7 +119,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
       {required Trainer trainer, required DateTime date}) {
     int avail = 0;
     if (_isSchemaEntered()) {
-      avail = trainer.getAvailableAt(date: date, groupName: '*'); //todo jrb
+      avail = trainer.getAvailableAt(date: date, groupName: '*');
     } else {
       avail = 1;
     }
