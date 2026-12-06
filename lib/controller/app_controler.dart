@@ -487,7 +487,7 @@ class AppController {
         month: lastFinalSpreadsheetDate.month + 1);
 
     setActiveDate(nextMonth);
-    AppData.instance.lastActiveDate = lastFinalSpreadsheetDate;
+    AppData.instance.lastFinalSpreadDate = lastFinalSpreadsheetDate;
 
     // trainer may create 2 months ahead if we are near the end the curr month (day=20), else 1 month ahead
     // admin and hoofdtrainer may create 5 months ahead.

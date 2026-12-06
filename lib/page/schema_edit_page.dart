@@ -259,7 +259,7 @@ bool _isEditable() {
   TrainerSchema ts = AppData.instance.getTrainerData().trainerSchemas;
   DateTime tsDate = DateTime(ts.year, ts.month, 1);
   // make use the datecheck is correct
-  DateTime useDate = AppData.instance.lastActiveDate.copyWith(day: 2);
+  DateTime useDate = AppData.instance.lastFinalSpreadDate.copyWith(day: 2);
   return !useDate.isAfter(tsDate);
 }
 

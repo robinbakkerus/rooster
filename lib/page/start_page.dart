@@ -439,6 +439,7 @@ class _StartPageState extends State<StartPage> {
   }
 
   void _gotoSpreadsheet() async {
+    //TODO jrb ga na juiste spreadsheet
     await AppController.instance.generateOrRetrieveSpreadsheet();
     setState(() {
       _setStackIndex(PageEnum.spreadSheet.code);
