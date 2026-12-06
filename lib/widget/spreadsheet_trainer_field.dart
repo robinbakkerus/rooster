@@ -232,13 +232,8 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
             ? Colors.orange
             : Colors.red;
 
-    TextStyle style = TextStyle(
-      color: color,
-      // fontWeight: FontWeight.bold,
-      fontSize: 16,
-    );
-
-    Widget trainerWidget = _buildListItem(available, trainer, style);
+    Widget trainerWidget =
+        _buildListItem(available: available, trainer: trainer);
 
     items.add(
       DropdownItem(
@@ -250,10 +245,13 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
   }
 
   /// Builds a dropdown row showing the trainer name and availability.
-  Widget _buildListItem(int available, Trainer trainer, TextStyle style) {
+  Widget _buildListItem({required int available, required Trainer trainer}) {
     return Row(children: [
       wh.horSpace(5),
-      SizedBox(width: 100, child: Text(trainer.firstName(), style: style)),
+      SizedBox(
+          width: 100,
+          child: Text(trainer.firstName(),
+              style: TextStyle(fontSize: 16, color: Colors.black))),
       wh.horSpace(5),
       wh.buildAvailableWidget(available),
       wh.horSpace(5),
