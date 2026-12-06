@@ -24,7 +24,8 @@ class AppData {
   DateTime _activeDate = DateTime(2026, 1, 1);
   DateTime lastFinalSpreadDate = DateTime(2026, 1, 1);
   DateTime lastMonth = DateTime(2026, 1, 1);
-  DateTime firstSpreadDate = DateTime(2026, 1, 1);
+  DateTime firstSpreadDate =
+      DateTime.now().subtract(const Duration(days: 90)).copyWith(day: 1);
 
   int stackIndex = 0;
   List<String> trainerItems = [];
