@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:rooster/data/app_data.dart';
 import 'package:rooster/data/app_version.dart';
@@ -13,21 +15,38 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> with AppMixin {
+  bool _showLonu = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(milliseconds: 2400), () {
+      setState(() {
+        _showLonu = false;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Center(
-        child: SizedBox(
-      width: AppData.instance.screenWidth,
-      height: AppData.instance.screenHeight,
-      child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _animatedLonuText(),
-            wh.verSpace(20),
-            _animatedVersionText()
-          ]),
-    ));
+    return _showLonu
+        ? Center(
+            child: SizedBox(
+              width: AppData.instance.screenWidth,
+              height: AppData.instance.screenHeight,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _animatedLonuText(),
+                  wh.verSpace(20),
+                  wh.verSpace(20),
+                  _versionText(),
+                ],
+              ),
+            ),
+          )
+        : const Center(child: CircularProgressIndicator());
   }
 
   Widget _animatedLonuText() {
@@ -43,7 +62,7 @@ class _SplashPageState extends State<SplashPage> with AppMixin {
           child: AnimatedTextKit(
             animatedTexts: [
               ScaleAnimatedText('LO',
-                  duration: const Duration(milliseconds: 3500)),
+                  duration: const Duration(milliseconds: 2400)),
             ],
           ),
         ),
@@ -56,7 +75,7 @@ class _SplashPageState extends State<SplashPage> with AppMixin {
           child: AnimatedTextKit(
             animatedTexts: [
               ScaleAnimatedText('NU',
-                  duration: const Duration(milliseconds: 3500)),
+                  duration: const Duration(milliseconds: 2500)),
             ],
           ),
         ),
@@ -64,15 +83,21 @@ class _SplashPageState extends State<SplashPage> with AppMixin {
     );
   }
 
-  Widget _animatedVersionText() {
-    return DefaultTextStyle(
-      style: const TextStyle(fontSize: 12.0, color: Colors.black),
-      child: AnimatedTextKit(
-        animatedTexts: [
-          TyperAnimatedText('Trainingschema ${widget.version}',
-              speed: const Duration(milliseconds: 80)),
-        ],
-      ),
-    );
+  Widget _versionText() {
+    return Text('Versie ${widget.version}',
+        style: const TextStyle(
+            fontSize: 20.0,
+            fontStyle: FontStyle.italic,
+            fontWeight: FontWeight.bold,
+            color: Colors.blueAccent));
+    // return DefaultTextStyle(
+    //   style: const TextStyle(fontSize: 16.0, color: Colors.blueAccent),
+    //   child: AnimatedTextKit(
+    //     animatedTexts: [
+    //       TyperAnimatedText('Trainingschema ${widget.version}',
+    //           speed: const Duration(milliseconds: 80)),
+    //     ],
+    //   ),
+    // );
   }
 }

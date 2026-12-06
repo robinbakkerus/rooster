@@ -55,7 +55,7 @@ class _StartPageState extends State<StartPage> {
     AppEvents.onSpreadsheetReadyEvent(_onSpreadsheetReady);
     AppEvents.onShowPage(_onShowPage);
 
-    Timer(const Duration(milliseconds: 2900), () {
+    Timer(const Duration(milliseconds: 2000), () {
       WidgetHelper.instance.playWhooshSound();
       if (_accessCode.length == 4) {
         _findTrainer(_accessCode);
@@ -439,7 +439,6 @@ class _StartPageState extends State<StartPage> {
   }
 
   void _gotoSpreadsheet() async {
-    //TODO jrb ga na juiste spreadsheet
     await AppController.instance.generateOrRetrieveSpreadsheet();
     setState(() {
       _setStackIndex(PageEnum.spreadSheet.code);
