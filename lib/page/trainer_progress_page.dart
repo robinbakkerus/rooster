@@ -77,7 +77,7 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
   List<DataColumn> _buildHeader() {
     List<DataColumn> result = [];
 
-    var headerLabels = ['Naam', 'Ingevuld?', 'Info'];
+    var headerLabels = ['Naam', 'Ingevuld? + Info'];
     for (String label in headerLabels) {
       result.add(DataColumn(
           label: Text(label,
@@ -100,7 +100,6 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
     List<DataCell> result = [];
 
     result.add(_buildTrainerDataCell(trainer));
-    result.add(_buildEnteredDataCell(trainer));
     result.add(_buildShowButtonDataCell(trainer));
 
     return result;
@@ -110,21 +109,8 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
     return DataCell(Text(trainer.firstName()));
   }
 
-  DataCell _buildEnteredDataCell(Trainer trainer) {
-    return DataCell(_buildEnteredWidget(trainer));
-  }
-
   DataCell _buildShowButtonDataCell(Trainer trainer) {
     return DataCell(_buildShowButtonWidget(trainer));
-  }
-
-  Widget _buildEnteredWidget(Trainer trainer) {
-    TrainerSchema trainerSchemas =
-        SpreadsheetGenerator.instance.getSchemaFromAllTrainerData(trainer);
-
-    bool entered = !trainerSchemas.isEmpty();
-    int avail = entered ? 1 : 0;
-    return wh.buildAvailableWidget(avail);
   }
 
   Widget _buildShowButtonWidget(Trainer trainer) {
@@ -134,10 +120,12 @@ class _TrainerProgressPageState extends State<TrainerProgressPage>
     Color col = trainerSchemas.isEmpty() ? Colors.red : Colors.green;
     return InkWell(
       onTap: () => _dialogBuilder(context, trainer),
-      child: Icon(
-        Icons.info_sharp,
-        color: col,
-        size: 24,
+      child: Center(
+        child: Icon(
+          Icons.info_sharp,
+          color: col,
+          size: 24,
+        ),
       ),
     );
   }
