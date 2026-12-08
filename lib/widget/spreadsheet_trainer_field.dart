@@ -226,12 +226,6 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
         : trainer.getAvailableAt(
             date: widget.sheetRow.date, groupName: widget.groupName);
 
-    Color color = available == 1
-        ? Colors.green
-        : available == 2
-            ? Colors.orange
-            : Colors.red;
-
     Widget trainerWidget =
         _buildListItem(available: available, trainer: trainer);
 

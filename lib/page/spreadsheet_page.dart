@@ -334,35 +334,41 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   //----------------------------
   Widget _buildActionButton(BuildContext context) {
-    if (AppData.instance.getSpreadsheet().status ==
-        SpreadsheetStatus.underConstruction) {
-      return _buildActionButtonsNewSpreadsheet();
-    } else {
+    if (AppData.instance.getSpreadsheet().status == SpreadsheetStatus.active) {
       return _buildActionButtonPublishedSpreadsheet();
-    }
-  }
-
-  //----------------------------
-  Widget _buildActionButtonsNewSpreadsheet() {
-    if (_isSupervisor()) {
-      return Row(
-        children: [
-          OutlinedButton(
-              onPressed: _onConfirmFinalizeSpreadsheet,
-              child: const Text('Maak schema definitief ')),
-        ],
-      );
+    } else if (AppData.instance.getSpreadsheet().status ==
+            SpreadsheetStatus.underConstruction &&
+        _isSupervisor()) {
+      return _buildActionButtonsNewSpreadsheet();
     } else {
       return Container();
     }
   }
 
-  void _reGenerateSpreadsheet() async {
-    await AppController.instance.regenerateSpreadsheet();
-    AppData.instance.updateSpreadsheet(_spreadSheet);
-    AppEvents.fireSpreadsheetReady();
+  /// Builds the available action buttons for a spreadsheet under construction.
+  Widget _buildActionButtonsNewSpreadsheet() {
+    final activeDate = AppData.instance.getActiveDate();
+    final lastFinalSpreadDate = AppData.instance.lastFinalSpreadDate;
+
+    final enableButton =
+        activeDate.isBefore(lastFinalSpreadDate.add(Duration(days: 45)));
+
+    VoidCallback? onPress = enableButton ? _onConfirmFinalizeSpreadsheet : null;
+    String tooltipMsg = enableButton
+        ? 'Hiermee maak je het schema definitief'
+        : 'Ja kan nog niet definitief maken, voordat de vorige maand definitief is!';
+    return Row(
+      children: [
+        Tooltip(
+          message: tooltipMsg,
+          child: OutlinedButton(
+              onPressed: onPress, child: const Text('Maak schema definitief ')),
+        ),
+      ],
+    );
   }
 
+  /// Builds the action button for reopening an active spreadsheet for changes.
   Widget _buildActionButtonPublishedSpreadsheet() {
     if (AppData.instance.getSpreadsheet().status == SpreadsheetStatus.active) {
       return OutlinedButton(
@@ -371,6 +377,13 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     } else {
       return Container();
     }
+  }
+
+  /// Regenerates the spreadsheet and notifies listeners when it is ready.
+  void _reGenerateSpreadsheet() async {
+    await AppController.instance.regenerateSpreadsheet();
+    AppData.instance.updateSpreadsheet(_spreadSheet);
+    AppEvents.fireSpreadsheetReady();
   }
 
   ///--------------------------------------------------------

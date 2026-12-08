@@ -30,7 +30,7 @@ class AppController {
   /// get screen sizes and save this
   Future<void> initializeAppData(BuildContext context) async {
     _setScreenSizes(context);
-    _setDates();
+    await _setAppDates();
     await initializeDateFormatting('nl_NL', null);
   }
 
@@ -53,8 +53,8 @@ class AppController {
     }
 
     if (signInOkay) {
-      _setAccessCodePrefIfNeeded(trainer, accessCode);
-      _setDates();
+      await _setAccessCodePrefIfNeeded(trainer, accessCode);
+      await _setAppDates();
       AppEvents.fireTrainerReady();
       return true;
     } else {
@@ -65,7 +65,7 @@ class AppController {
   Future<bool> _setAccessCodePrefIfNeeded(
       Trainer trainer, String accessCode) async {
     if (!trainer.isEmpty()) {
-      getTrainerData(trainer: trainer);
+      await getTrainerData(trainer: trainer);
       SharedPreferences prefs = await SharedPreferences.getInstance();
       prefs.setString('ac', trainer.accessCode);
       return true;
@@ -480,7 +480,7 @@ class AppController {
   }
 
   //-------------------------------------------
-  void _setDates() async {
+  Future<void> _setAppDates() async {
     DateTime lastFinalSpreadsheetDate = await _getLastFinalSpreadheetDate();
 
     DateTime nextMonth = lastFinalSpreadsheetDate.copyWith(
@@ -491,17 +491,18 @@ class AppController {
 
     // trainer may create 2 months ahead if we are near the end the curr month (day=20), else 1 month ahead
     // admin and hoofdtrainer may create 5 months ahead.
-    if (AppData.instance.getTrainer().isSupervisor()) {
-      DateTime lastMonth = DateTime.now().day > 15
-          ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 6)
-          : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 5);
-      AppData.instance.lastMonth = lastMonth;
-    } else {
-      DateTime lastMonth = DateTime.now().day > 15
-          ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 2)
-          : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 1);
-      AppData.instance.lastMonth = lastMonth;
-    }
+    // if (AppData.instance.getTrainer().isSupervisor()) {
+    //   DateTime lastMonth = DateTime.now().day > 15
+    //       ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 6)
+    //       : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 5);
+    //   AppData.instance.lastMonth = lastMonth;
+    // } else {
+    //   DateTime lastMonth = DateTime.now().day > 15
+    //       ? AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 2)
+    //       : AppHelper.instance.addMonths(lastFinalSpreadsheetDate, 1);
+    //   AppData.instance.lastMonth = lastMonth;
+    // }
+    return;
   }
 
   //-------------------------------------------

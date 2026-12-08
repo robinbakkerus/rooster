@@ -214,7 +214,7 @@ class _StartPageState extends State<StartPage> {
     }
   }
 
-  void _getTrainerDataIfNeeded() {
+  Future<void> _getTrainerDataIfNeeded() async {
     Trainer activeTrainer = AppData.instance.getTrainer();
     if (!activeTrainer.isEmpty() &&
         AppData.instance.getTrainerData().isEmpty()) {
@@ -236,11 +236,11 @@ class _StartPageState extends State<StartPage> {
 
   void _onTrainerReady(TrainerReadyEvent event) async {
     if (mounted) {
-      _getTrainerDataIfNeeded();
+      await _getTrainerDataIfNeeded();
     }
   }
 
-  void _onTrainerDataReady(TrainerDataReadyEvent event) {
+  void _onTrainerDataReady(TrainerDataReadyEvent event) async {
     if (mounted) {
       setState(() {
         if (_getStackIndex() != PageEnum.spreadSheet.code) {
@@ -252,14 +252,17 @@ class _StartPageState extends State<StartPage> {
         // we go back 1 month and check if date is after the first spreadsheet date
         _prevMonthEnabled = AppData.instance
             .getActiveDate()
-            .add(const Duration(days: -30))
-            .isAfter(AppData.instance.firstSpreadDate);
+            .isAfter(_now().subtract(const Duration(days: 2 * 30)));
 
         _nextMonthEnabled = AppData.instance
             .getActiveDate()
-            .isBefore(AppData.instance.lastMonth);
+            .isBefore(_now().add(const Duration(days: 2 * 30)));
       });
     }
+  }
+
+  DateTime _now() {
+    return DateTime.now().copyWith(day: 1);
   }
 
   void _onSpreadsheetReady(SpreadsheetReadyEvent event) {
@@ -392,7 +395,7 @@ class _StartPageState extends State<StartPage> {
   }
 
   // onPressed actions --
-  void _gotoPrevMonth() {
+  Future<void> _gotoPrevMonth() async {
     if (AppData.instance.getActiveMonth() == 1) {
       int year = AppData.instance.getActiveYear() - 1;
       int month = 12;
@@ -411,7 +414,7 @@ class _StartPageState extends State<StartPage> {
     }
   }
 
-  void _gotoNextMonth() {
+  Future<void> _gotoNextMonth() async {
     if (AppData.instance.getActiveMonth() == 12) {
       int year = AppData.instance.getActiveYear() + 1;
       int month = 1;
@@ -422,7 +425,7 @@ class _StartPageState extends State<StartPage> {
       AppController.instance.setActiveDate(DateTime(year, month, 1));
     }
 
-    AppController.instance
+    await AppController.instance
         .getTrainerData(trainer: AppData.instance.getTrainer());
 
     if (_getStackIndex() == PageEnum.spreadSheet.code) {

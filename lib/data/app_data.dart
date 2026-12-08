@@ -21,9 +21,11 @@ class AppData {
   double shortestSide = 600; //assume
   String trainerId = "";
 
-  DateTime _activeDate = DateTime(2026, 1, 1);
+  DateTime _activeDate = DateTime.now().copyWith(day: 1);
   DateTime lastFinalSpreadDate = DateTime(2026, 1, 1);
-  DateTime lastMonth = DateTime(2026, 1, 1);
+  DateTime lastMonth = DateTime(
+          DateTime.now().year, DateTime.now().month + 3, DateTime.now().day)
+      .copyWith(day: 1);
   DateTime firstSpreadDate =
       DateTime.now().subtract(const Duration(days: 90)).copyWith(day: 1);
 
