@@ -101,10 +101,16 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     List<Widget> rows = [];
     rows.add(const SpreadsheetTopButtons(index: 0));
 
+    List<String> useGroupNames = [];
     for (int i = 0; i < AppData.instance.activeTrainingGroups.length; i++) {
-      rows.add(_buildDataTable(
-          context, i, AppData.instance.activeTrainingGroups.length - 1));
+      ActiveTrainingGroup grp = AppData.instance.activeTrainingGroups[i];
+      if (grp.groupNames.length > useGroupNames.length) {
+        useGroupNames = [];
+        useGroupNames.addAll(grp.groupNames);
+      }
     }
+
+    rows.add(_buildDataTable(context, useGroupNames));
     rows.add(_buildButtons());
 
     return Column(
@@ -115,10 +121,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
 //--------------------------------
-  Widget _buildDataTable(BuildContext context, int index, int lastIndex) {
+  Widget _buildDataTable(BuildContext context, List<String> useGroupNames) {
     double colSpace = AppHelper.instance.isWindows() ? 25 : 10;
-    DateTime date = AppData.instance.activeTrainingGroups[index].startDate;
-    List<DataColumn> header = _buildHeader(date);
+    DateTime date = AppData.instance.activeTrainingGroups[0].startDate;
+    List<DataColumn> header = _buildHeader(date, useGroupNames);
     return DataTable(
       headingRowHeight: 30,
       horizontalMargin: 10,
@@ -127,12 +133,12 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       dataRowMinHeight: 15,
       dataRowMaxHeight: 30,
       columns: header,
-      rows: _buildDataRows(index, header.length),
+      rows: _buildDataRows(header.length),
     );
   }
 
   //-------------------------
-  List<DataColumn> _buildHeader(DateTime date) {
+  List<DataColumn> _buildHeader(DateTime date, List<String> useGroupNames) {
     List<DataColumn> result = [];
 
     List<String> groupNames = SpreadsheetGenerator.instance.getGroupNames(date);
@@ -144,7 +150,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
         label: Text(trainingText,
             style: const TextStyle(fontStyle: FontStyle.italic))));
 
-    for (String groupName in groupNames) {
+    for (String groupName in useGroupNames) {
       result.add(DataColumn(
           label: Text(_formatHeader(groupName),
               style: const TextStyle(fontStyle: FontStyle.italic))));
@@ -167,7 +173,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
   //------------------------------
-  List<DataRow> _buildDataRows(int index, int headerLength) {
+  List<DataRow> _buildDataRows(int headerLength) {
     List<DataRow> result = [];
 
     _spreadSheet.rows.sort((a, b) => a.date.compareTo(b.date));
@@ -176,10 +182,18 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       WidgetStateColor col = _getRowColor(fsRow);
 
       List<DataCell> cells = _buildDataCells(fsRow);
-      DataRow dataRow = DataRow(cells: cells, color: col);
-      if (cells.length == headerLength) {
-        result.add(dataRow);
+      if (cells.length < headerLength) {
+        for (int i = 0; i < headerLength - cells.length; i++) {
+          cells.add(DataCell(SizedBox(
+              width: 60,
+              height: 20,
+              child:
+                  Container(color: const Color.fromARGB(255, 170, 194, 206)))));
+        }
       }
+      DataRow dataRow = DataRow(cells: cells, color: col);
+
+      result.add(dataRow);
     }
 
     return result;
