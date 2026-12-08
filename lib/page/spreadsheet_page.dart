@@ -191,10 +191,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
         WidgetStateColor.resolveWith((states) => Colors.white);
     if (fsRow.isExtraRow) {
       col = WidgetStateColor.resolveWith((states) => c.lonuExtraDag);
-    } else if (fsRow.date.weekday == DateTime.saturday) {
-      col = WidgetStateColor.resolveWith((states) => c.lonuZaterDag);
     } else if (AppHelper.instance.isDateExcluded(fsRow.date)) {
       col = WidgetStateColor.resolveWith((states) => c.lonuExtraDag);
+    } else if (fsRow.date.weekday == DateTime.saturday) {
+      col = WidgetStateColor.resolveWith((states) => c.lonuZaterDag);
     } else if (fsRow.date.weekday == DateTime.tuesday) {
       col = WidgetStateColor.resolveWith((states) => c.lonuDinsDag);
     } else if (fsRow.date.weekday == DateTime.thursday) {
