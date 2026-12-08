@@ -172,6 +172,15 @@ class SpreadsheetGenerator with AppMixin {
         result.add(trainingGroup.name);
       }
     }
+    List<String> sortGroup = ['pr', 'r1', 'r2', 'r3', 'zamo', 'sg'];
+    result.sort((a, b) {
+      int indexA = sortGroup.indexOf(a.toLowerCase());
+      int indexB = sortGroup.indexOf(b.toLowerCase());
+      if (indexA == -1) indexA = sortGroup.length;
+      if (indexB == -1) indexB = sortGroup.length;
+      return indexA.compareTo(indexB);
+    });
+
     return result;
   }
 

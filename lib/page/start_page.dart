@@ -256,7 +256,7 @@ class _StartPageState extends State<StartPage> {
 
         _nextMonthEnabled = AppData.instance
             .getActiveDate()
-            .isBefore(_now().add(const Duration(days: 2 * 30)));
+            .isBefore(_now().add(const Duration(days: 5 * 30)));
       });
     }
   }
