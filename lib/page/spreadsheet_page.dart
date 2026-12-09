@@ -484,8 +484,9 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   /// Regenerates the spreadsheet and notifies listeners when it is ready.
   void _reGenerateSpreadsheet() async {
-    await AppController.instance.regenerateSpreadsheet();
-    AppData.instance.updateSpreadsheet(_spreadSheet);
+    SpreadSheet updatedSpreadSheet =
+        await AppController.instance.regenerateSpreadsheet();
+    AppData.instance.updateSpreadsheet(updatedSpreadSheet);
     AppEvents.fireSpreadsheetReady();
   }
 

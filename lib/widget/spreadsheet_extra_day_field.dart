@@ -173,7 +173,7 @@ class _SelectDayWidgetState extends State<SelectDayWidget> with AppMixin {
         controller: _textTextCtrl,
         decoration: const InputDecoration(
           border: OutlineInputBorder(),
-          labelText: 'Extra regel',
+          labelText: 'Voeg extra regel toe..',
           isDense: true, // Added this
         ),
       ),
@@ -191,16 +191,17 @@ class _SelectDayWidgetState extends State<SelectDayWidget> with AppMixin {
   }
 
   Widget _buildSaveButton(BuildContext context) {
-    return ElevatedButton(
-        onPressed: () {
-          setState(() {
-            AppEvents.fireExtraDayUpdatedEvent(
-                _selectDate.day, _textTextCtrl.text);
-          });
-          Navigator.of(context, rootNavigator: true)
-              .pop(); // dismisses only the dialog and returns nothing
-        },
-        child: const Text("Save"));
+    return ElevatedButton(onPressed: _onSave, child: const Text("Save"));
+  }
+
+  void _onSave() {
+    String txt =
+        _textTextCtrl.text.isEmpty ? 'extra regel' : _textTextCtrl.text;
+    setState(() {
+      AppEvents.fireExtraDayUpdatedEvent(_selectDate.day, txt);
+    });
+    Navigator.of(context, rootNavigator: true)
+        .pop(); // dismisses only the dialog and returns nothing
   }
 
   Widget _buildCancelButton(BuildContext context) {

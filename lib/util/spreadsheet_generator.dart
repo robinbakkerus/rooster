@@ -324,6 +324,8 @@ class SpreadsheetGenerator with AppMixin {
 
     if (_spreadSheet.rows[rowNr].rowCells.length > groupIndex &&
         groupIndex >= 0) {
+      LogHelper().doLog('******** dag ${date.day}  $groupName ********');
+
       AvailableCounts cnts =
           _spreadSheet.rows[rowNr].rowCells[groupIndex].availableCounts;
 
@@ -355,6 +357,8 @@ class SpreadsheetGenerator with AppMixin {
         Trainer trainer = _getTrainerFromPossibleList(possibleTrainerRanks,
             rowNr: rowNr, groepNr: groupIndex);
         _spreadSheet.rows[rowNr].rowCells[groupIndex].setTrainer(trainer);
+        LogHelper().doLog(
+            '**Selected  ${trainer.firstName()} ${date.day}  $groupName');
       }
     }
   }
@@ -418,7 +422,6 @@ class SpreadsheetGenerator with AppMixin {
       List<TrainerPlanningRank> possibleTrainers,
       {required int rowNr,
       required int groepNr}) {
-    possibleTrainers = _removeAlreadyScheduled(possibleTrainers, rowNr: rowNr);
     if (possibleTrainers.length == 1) {
       return possibleTrainers.last.trainer;
     } else if (possibleTrainers.length > 1) {
@@ -437,20 +440,7 @@ class SpreadsheetGenerator with AppMixin {
     }
   }
 
-  List<TrainerPlanningRank> _removeAlreadyScheduled(
-      List<TrainerPlanningRank> possibleTrainers,
-      {required int rowNr}) {
-    SheetRow sheetRow = _spreadSheet.rows[rowNr];
-    List<TrainerPlanningRank> result = [];
-
-    for (TrainerPlanningRank tw in possibleTrainers) {
-      if (!_alreadyScheduledThisDay(tw.trainer, sheetRow)) {
-        result.add(tw);
-      }
-    }
-    return result;
-  }
-
+  // Whether this trainer is already scheduled on the current day.
   bool _alreadyScheduledThisDay(Trainer trainer, SheetRow sheetRow) {
     for (RowCell rowCell in sheetRow.rowCells) {
       if (rowCell.getTrainer() == trainer) {
@@ -470,6 +460,8 @@ class SpreadsheetGenerator with AppMixin {
           rowNr: rowNr, groupIndex: groepIndex);
       _applyAlreadyScheduled(trainerPlanRankList,
           rowNr: rowNr, groupName: groepName);
+      _applyAlreadyScheduledThisDay(trainerPlanRankList,
+          rowNr: rowNr, groupName: groepName);
       _applyMaxTrainingCount(trainerPlanRankList,
           rowNr: rowNr, groupName: groepName);
     }
@@ -487,7 +479,7 @@ class SpreadsheetGenerator with AppMixin {
           rowNr: rowNr, groupIndex: groupIndex, cnts: cnts);
 
       if (value > 0) {
-        _adjustPlanRank(tw, -value * 2, '_applyDaysAvailable');
+        _adjustPlanRank(tw, value * 2, '_applyDaysAvailable');
       }
     }
   }
@@ -517,6 +509,22 @@ class SpreadsheetGenerator with AppMixin {
 
       if (count >= trainer.getMaxTrainingCountValue()) {
         _adjustPlanRank(tw, -tw.rank, '_applyMaxTrainingCount');
+        tw.rank = 0; // this trainer is not available anymore
+      }
+    }
+  }
+
+  ///-- if trainer already scheduled this day for other groep its score goes to 0
+  void _applyAlreadyScheduledThisDay(
+      List<TrainerPlanningRank> trainerPlanRankList,
+      {required int rowNr,
+      required String groupName}) {
+    for (TrainerPlanningRank tw in trainerPlanRankList) {
+      Trainer trainer = tw.trainer;
+
+      SheetRow row = _spreadSheet.rows[rowNr];
+      if (_alreadyScheduledThisDay(trainer, row)) {
+        _adjustPlanRank(tw, -tw.rank, '_applyAlreadyScheduledThisDay');
         tw.rank = 0; // this trainer is not available anymore
       }
     }
@@ -581,7 +589,7 @@ class SpreadsheetGenerator with AppMixin {
     return result;
   }
 
-  // how often scheduled in the days before
+  // how often scheduled in the days before, this returns 0 or a negative number!
   int _getRankForAlreadyScheduledDays(Trainer trainer,
       {required int rowNr, required String groupName}) {
     int result = 0;

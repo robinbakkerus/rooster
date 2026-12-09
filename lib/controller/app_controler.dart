@@ -226,7 +226,7 @@ class AppController {
 
   ///---------------------------------------
   /// triggered via Supervisor admin page
-  Future<void> regenerateSpreadsheet() async {
+  Future<SpreadSheet> regenerateSpreadsheet() async {
     LoadingIndicatorDialog()
         .show(title: 'Rooster opnieuw genereren..', showSpinner: true);
     SpreadSheet? activeSpreadsheet;
@@ -253,7 +253,7 @@ class AppController {
 
     AppData.instance.setSpreadsheet(updatedSpreadsheet);
     AppEvents.fireSpreadsheetReady();
-    return;
+    return updatedSpreadsheet;
   }
 
   ///------------------------------------

@@ -2,5 +2,5 @@
 import 'package:rooster/model/app_models.dart';
 
 RunMode appRunModus = RunMode.acc;
-String appVersion = '06-Dec-2026 buildnr: 73';
+String appVersion = '09-Dec-2026 buildnr: 74';
 
