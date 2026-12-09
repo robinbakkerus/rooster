@@ -5,7 +5,6 @@ import 'package:rooster/event/app_events.dart';
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/util/app_helper.dart';
 import 'package:rooster/util/app_mixin.dart';
-import 'package:rooster/widget/animated_fab.dart';
 import 'package:rooster/widget/radiobutton_widget.dart';
 import 'package:collection/collection.dart';
 
@@ -185,15 +184,8 @@ class _SchemaEditPageState extends State<SchemaEditPage> with AppMixin {
 
   //----------------------------------------
   Widget? _buildFab() {
-    if (_isSchemaDirty() && _isEditable()) {
-      return FloatingActionButton(
-        onPressed: _onSaveSchema,
-        hoverColor: Colors.greenAccent,
-        child: const AnimatedFab(),
-      );
-    } else {
-      return null;
-    }
+    bool showFab = _isSchemaDirty() && _isEditable();
+    return wh.buildAnimatedFab(showFab: showFab, onPressed: _onSaveSchema);
   }
 
   void _onSaveSchema() async {

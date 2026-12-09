@@ -6,7 +6,6 @@ import 'package:rooster/data/app_data.dart';
 import 'package:rooster/event/app_events.dart';
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/util/app_mixin.dart';
-import 'package:rooster/widget/animated_fab.dart';
 
 class TrainerPrefsPage extends StatefulWidget {
   const TrainerPrefsPage({super.key});
@@ -36,7 +35,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
     _trainer = AppData.instance.getTrainer();
     if (!_trainer.isEmpty()) {
       _updateTrainer = _trainer.copyWith();
-      _fab = _getFab();
+      _fab = _buildFab();
     }
     super.initState();
   }
@@ -153,7 +152,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
                 }
                 _updateTrainer.accessCode = _textAccessCodeCtrl.text;
                 setState(() {
-                  _fab = _getFab();
+                  _fab = _buildFab();
                 });
               },
             ),
@@ -198,7 +197,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
                 }
                 _updateTrainer.email = _textEmailCtrl.text;
                 setState(() {
-                  _fab = _getFab();
+                  _fab = _buildFab();
                 });
               },
             ),
@@ -237,16 +236,9 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
   }
 
   ///------------------------------------------------
-  Widget? _getFab() {
-    if (_isDirty()) {
-      return FloatingActionButton(
-        onPressed: _onSaveTrainer,
-        hoverColor: Colors.greenAccent,
-        child: const AnimatedFab(),
-      );
-    } else {
-      return null;
-    }
+  Widget? _buildFab() {
+    bool showFab = _isDirty();
+    return wh.buildAnimatedFab(showFab: showFab, onPressed: _onSaveTrainer);
   }
 
   ///------------------------------------------------
@@ -299,7 +291,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
         _updateTrainer = _trainer.copyWith();
         _textEmailCtrl.text = _trainer.email;
         _textAccessCodeCtrl.text = _trainer.accessCode;
-        _fab = _getFab();
+        _fab = _buildFab();
         _columnWidgets = _buildColumnWidgets();
       });
     }
@@ -321,7 +313,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
         _trainer = AppData.instance.getTrainer();
         _updateTrainer = event.trainer.copyWith();
         _columnWidgets = _buildColumnWidgets();
-        _fab = _getFab();
+        _fab = _buildFab();
       });
     }
   }
@@ -332,7 +324,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
       setState(() {
         _updateTrainer.setPrefValue(event.paramName, event.newValue);
         _columnWidgets = _buildColumnWidgets();
-        _fab = _getFab();
+        _fab = _buildFab();
         if (_isDirty()) {
           wh.playWhooshSound();
         }
@@ -363,7 +355,7 @@ class _TrainerPrefsPageState extends State<TrainerPrefsPage> with AppMixin {
           _maxTrainingCount = value;
           _updateTrainer.setPrefValue(c.maxTrainingCountPref, value.toInt());
           _columnWidgets = _buildColumnWidgets();
-          _fab = _getFab();
+          _fab = _buildFab();
           if (_isDirty()) {
             wh.playWhooshSound();
           }

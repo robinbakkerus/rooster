@@ -30,7 +30,7 @@ class AppData {
       DateTime.now().subtract(const Duration(days: 90)).copyWith(day: 1);
 
   int stackIndex = 0;
-  List<String> trainerItems = [];
+  List<String> trainingItems = [];
   late MetaPlanRankValues planRankValues;
   late SpecialDays specialDays;
 

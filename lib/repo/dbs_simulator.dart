@@ -116,6 +116,11 @@ class Simulator with AppMixin implements Dbs {
 
   @override
   Future<void> deleteTrainer(Trainer trainer) async {
+    p.allTrainers.removeWhere((item) => item.pk == trainer.pk);
+  }
+
+  @override
+  Future<void> updateTrainingItems(List<String> trainingItems) async {
     return;
   }
 }

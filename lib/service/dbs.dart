@@ -17,6 +17,7 @@ abstract class Dbs {
   Future<Trainer> createOrUpdateTrainer(Trainer trainer);
   Future<void> deleteTrainer(Trainer trainer);
   Future<List<String>> getTrainingItems();
+  Future<void> updateTrainingItems(List<String> trainingItems);
   Future<MetaPlanRankValues> getApplyPlanRankValues();
   Future<DateTime> getLastFinalSpreadsheetDate();
   Future<void> saveFsSpreadsheet(FsSpreadsheet fsSpreadsheet);

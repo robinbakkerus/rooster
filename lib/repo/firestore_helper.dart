@@ -527,4 +527,15 @@ class FirestoreHelper with AppMixin implements Dbs {
 
     return firestore.collection(collectionName);
   }
+
+  @override
+  Future<void> updateTrainingItems(List<String> trainingItems) async {
+    CollectionReference colRef = collectionRef(FsCol.metadata);
+
+    try {
+      await colRef.doc('training_items').set({'items': trainingItems});
+    } catch (ex, stackTrace) {
+      handleError(ex, stackTrace);
+    }
+  }
 }

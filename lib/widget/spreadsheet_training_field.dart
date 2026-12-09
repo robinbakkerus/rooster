@@ -136,7 +136,7 @@ class _SpreadsheetTrainingColumnState extends State<SpreadsheetTrainingColumn> {
   Widget _buildDropdown() {
     // String topVal = '... Training';
     List<String> trainingItems = [];
-    trainingItems.addAll(AppData.instance.trainerItems);
+    trainingItems.addAll(AppData.instance.trainingItems);
     final valueNotifier = ValueNotifier<String?>(null);
 
     return DropdownButtonHideUnderline(

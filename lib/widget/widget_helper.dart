@@ -5,6 +5,7 @@ import 'package:rooster/model/app_models.dart';
 import 'package:rooster/util/app_constants.dart';
 import 'package:rooster/util/app_helper.dart';
 import 'package:rooster/util/spreadsheet_generator.dart';
+import 'package:rooster/widget/animated_fab.dart';
 import 'package:rooster/widget/radiobutton_widget.dart';
 // import 'package:soundpool/soundpool.dart';
 
@@ -21,12 +22,14 @@ class WidgetHelper {
   // final int _soundId = 0;
 
   ///--------------------------------------
+  /// Creates a horizontal spacer with the given width.
   Widget horSpace(double h) {
     return SizedBox(
       width: h,
     );
   }
 
+  /// Creates a vertical spacer with the given height.
   Widget verSpace(double w) {
     return SizedBox(
       height: w,
@@ -34,6 +37,7 @@ class WidgetHelper {
   }
 
   ///-------------------------------
+  /// Displays a snackbar and records its message in app data.
   void showSnackbar(String msg,
       {Color color = Colors.lightBlue, int seconds = 3}) {
     SnackBar snackBar = SnackBar(
@@ -46,6 +50,7 @@ class WidgetHelper {
   }
 
   ///--------------------------------------
+  /// Builds the preference table headers for yes, no, and as-needed options.
   List<DataColumn> buildYesNoIfNeededHeader(String label) {
     List<DataColumn> result = [];
 
@@ -67,6 +72,7 @@ class WidgetHelper {
   }
 
   ///-----------------------------
+  /// Returns a row color based on the weekday of the given day in the active month.
   WidgetStateColor getDaySchemaRowColor(int day) {
     WidgetStateColor col =
         WidgetStateColor.resolveWith((states) => Colors.white);
@@ -86,6 +92,7 @@ class WidgetHelper {
   }
 
   //--------------------------------
+  /// Shows a confirmation dialog and invokes the callback matching the choice.
   void showConfirmDialog(BuildContext context,
       {required String title,
       required String content,
@@ -114,6 +121,7 @@ class WidgetHelper {
   }
 
   //--------------------------------
+  /// Shows an informational dialog with the supplied title and content.
   void showInfoDialog(BuildContext context,
       {required String title, required String content}) async {
     AlertDialog infoDialog = _buildInfoDialog(
@@ -129,6 +137,7 @@ class WidgetHelper {
   }
 
 //------------------------------------------
+  /// Navigates to the supplied page.
   void pushPage(BuildContext context, Widget page) {
     Navigator.push(
       context,
@@ -137,6 +146,7 @@ class WidgetHelper {
   }
 
 //------------------------------------------
+  /// Returns to the previous page.
   void popPage(BuildContext context) {
     Navigator.pop(
       context,
@@ -144,6 +154,7 @@ class WidgetHelper {
   }
 
 //-----------------------------------------------
+  /// Builds a button that returns to the previous page.
   Widget popPageButton(BuildContext context) {
     return ElevatedButton.icon(
         onPressed: () => popPage(context),
@@ -152,6 +163,7 @@ class WidgetHelper {
   }
 
 //------------------------------------------
+  /// Builds the admin app bar, using a distinct color outside production mode.
   AppBar adminPageAppBar(BuildContext context, String title) {
     Color color = AppData.instance.runMode == RunMode.prod
         ? Colors.lightBlue[200]!
@@ -167,6 +179,7 @@ class WidgetHelper {
   }
 
 //----------------------------------
+  /// Creates a confirmation dialog with the supplied buttons.
   AlertDialog _buildAlertDialog(
       {required String title,
       required String content,
@@ -192,6 +205,7 @@ class WidgetHelper {
   }
 
 //----------------------------------
+  /// Creates an informational dialog with the supplied title and content.
   AlertDialog _buildInfoDialog(
       {required String title, required String content}) {
     return AlertDialog(
@@ -210,6 +224,7 @@ class WidgetHelper {
   }
 
   //--------------------------------
+  /// Creates a dialog button that returns [result] when pressed.
   Widget _buildYesNoButton(
       BuildContext context, String text, Color color, bool result) {
     return TextButton(
@@ -224,6 +239,7 @@ class WidgetHelper {
   }
 
   ///----------------------------------------------------------------
+  /// Plays the whoosh sound when sound playback is enabled.
   void playWhooshSound() async {
     // if (_soundId == 0) {
     //   _soundAsset = await rootBundle.load("sounds/whoosh.mp3");
@@ -234,6 +250,7 @@ class WidgetHelper {
   }
 
   //-------------- prefdays & prefgroups ------------------------------
+  /// Builds the preference grid for a trainer's available training days.
   Widget buildGridForPrefDays(
       {required Trainer trainer, bool viewOnly = false}) {
     double colSpace = AppHelper.instance.isWindows() ? 30 : 15;
@@ -260,6 +277,7 @@ class WidgetHelper {
   }
 
   ///------------------------------------------------
+  /// Builds the preference grid for a trainer's training groups.
   Widget buildGridForPrefGroups(
       {required Trainer trainer, bool viewOnly = false}) {
     double colSpace = AppHelper.instance.isWindows() ? 30 : 15;
@@ -286,6 +304,7 @@ class WidgetHelper {
   }
 
   //-------------------------
+  /// Builds data rows for each training day and its trainer preference.
   List<DataRow> _buildDataRowsForPrefDays(
       {required Trainer trainer, bool viewOnly = false}) {
     List<DataRow> result = [];
@@ -302,6 +321,7 @@ class WidgetHelper {
   }
 
   //-------------------------
+  /// Builds data rows for each training group and its trainer preference.
   List<DataRow> _buildDataRowsForPrefGroups(
       {required Trainer trainer, bool viewOnly = false}) {
     List<DataRow> result = [];
@@ -319,6 +339,7 @@ class WidgetHelper {
   }
 
   //-------------------------
+  /// Builds the label and preference cells for one day or group.
   List<DataCell> _buildDataCellsForPrefs(
       {required Trainer trainer,
       required String paramName,
@@ -337,6 +358,7 @@ class WidgetHelper {
   }
 
   //-------------------------
+  /// Builds a preference radio-button cell for the requested value.
   DataCell _buildRadioButtonDataCell(Trainer trainer, String paramName,
       int rbValue, Color color, bool viewOnly) {
     int value = trainer.getPrefValue(paramName: paramName);
@@ -351,6 +373,7 @@ class WidgetHelper {
   }
 
   //-------------------------------
+  /// Builds a colored availability indicator for the given preference value.
   Widget buildAvailableWidget(int value) {
     Color col = value == 0
         ? Colors.red
@@ -366,5 +389,19 @@ class WidgetHelper {
         color: col,
       ),
     );
+  }
+
+  /// Builds the save action button when there are unsaved changes.
+  FloatingActionButton? buildAnimatedFab(
+      {required bool showFab, required VoidCallback? onPressed}) {
+    if (showFab) {
+      return FloatingActionButton(
+        onPressed: onPressed,
+        hoverColor: Colors.greenAccent,
+        child: const AnimatedFab(),
+      );
+    } else {
+      return null;
+    }
   }
 }

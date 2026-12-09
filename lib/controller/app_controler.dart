@@ -132,7 +132,7 @@ class AppController {
   // get trainer_items (to fill combobox)
   Future<void> getTrainingItems() async {
     List<String> trainerItems = await Dbs.instance.getTrainingItems();
-    AppData.instance.trainerItems = trainerItems;
+    AppData.instance.trainingItems = trainerItems;
   }
 
   /// update all modified DaySchema's

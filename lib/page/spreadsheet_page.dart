@@ -3,6 +3,7 @@ import 'package:rooster/data/app_data.dart';
 import 'package:rooster/event/app_events.dart';
 import 'package:rooster/model/app_models.dart';
 import 'package:rooster/page/trainer_scheduled_count.dart';
+import 'package:rooster/util/app_constants.dart';
 import 'package:rooster/util/app_helper.dart';
 import 'package:rooster/util/app_mixin.dart';
 import 'package:rooster/util/spreadsheet_generator.dart';
@@ -82,7 +83,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     }
   }
 
-  //-----------------------
+  // Indicates whether the spreadsheet can currently be edited.
   bool _isEditable() {
     return (AppData.instance.getSpreadsheet().status ==
             SpreadsheetStatus.opened ||
@@ -98,19 +99,29 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
   Widget _buildGrid(BuildContext context) {
+    bool hasSummer = _hasSummerTraining();
+    return hasSummer ? _buildSummerGrid(context) : _buildDefaultGrid(context);
+  }
+
+  // Builds the default spreadsheet grid for training groups.
+  // Here we always have 1 DataTable, hence 1 blue header.
+  // If the there is nor corresponding Spreadsheet RowCell we make the training field grey
+  Widget _buildDefaultGrid(BuildContext context) {
     List<Widget> rows = [];
     rows.add(const SpreadsheetTopButtons(index: 0));
 
     List<String> useGroupNames = [];
     for (int i = 0; i < AppData.instance.activeTrainingGroups.length; i++) {
       ActiveTrainingGroup grp = AppData.instance.activeTrainingGroups[i];
+
       if (grp.groupNames.length > useGroupNames.length) {
         useGroupNames = [];
         useGroupNames.addAll(grp.groupNames);
       }
     }
 
-    rows.add(_buildDataTable(context, useGroupNames));
+    //  we only have 1 DataTable and the blue header contains useGroupNames
+    rows.add(_buildDefaultDataTable(context, useGroupNames));
     rows.add(_buildButtons());
 
     return Column(
@@ -120,11 +131,51 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     );
   }
 
-//--------------------------------
-  Widget _buildDataTable(BuildContext context, List<String> useGroupNames) {
+  // Builds the spreadsheet grid for training groups in one of the rows contains "zomer"
+  // In that case, we may multiple DataTable(s) and each will have a blue header
+  Widget _buildSummerGrid(BuildContext context) {
+    List<Widget> rows = [];
+    rows.add(const SpreadsheetTopButtons(index: 0));
+
+    for (int i = 0; i < AppData.instance.activeTrainingGroups.length; i++) {
+      // we may have more DataTable(s) !
+      rows.add(_buildSummerDataTable(context, i));
+    }
+    rows.add(_buildButtons());
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: rows,
+    );
+  }
+
+  // Returns whether any active training group includes summer training.
+  bool _hasSummerTraining() {
+    for (int i = 0; i < AppData.instance.activeTrainingGroups.length; i++) {
+      var grp = AppData.instance.activeTrainingGroups[i];
+      if (grp.groupNames.contains(Groep.zomer.name)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Builds the standard table across the entire spreadsheet.
+  Widget _buildDefaultDataTable(
+      BuildContext context, List<String> useGroupNames) {
+    // Nothing to display when there are no active training groups.
+    if (AppData.instance.activeTrainingGroups.isEmpty) {
+      return Container();
+    }
+
     double colSpace = AppHelper.instance.isWindows() ? 25 : 10;
-    DateTime date = AppData.instance.activeTrainingGroups[0].startDate;
-    List<DataColumn> header = _buildHeader(date, useGroupNames);
+
+    // We use the entire spreadheet!
+    DateTime startDate = AppData.instance.activeTrainingGroups.first.startDate;
+    DateTime? endDate = AppData.instance.activeTrainingGroups.last.endDate;
+
+    List<DataColumn> header = _buildHeader(startDate, useGroupNames);
     return DataTable(
       headingRowHeight: 30,
       horizontalMargin: 10,
@@ -133,7 +184,28 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       dataRowMinHeight: 15,
       dataRowMaxHeight: 30,
       columns: header,
-      rows: _buildDataRows(header.length),
+      rows: _buildDataRows(
+          headerLength: header.length, startDate: startDate, endDate: endDate!),
+    );
+  }
+
+  // Builds the DataTable using the start/end date of AppData.instance.activeTrainingGroups[index]
+  Widget _buildSummerDataTable(BuildContext context, int index) {
+    double colSpace = AppHelper.instance.isWindows() ? 25 : 10;
+    DateTime startDate = AppData.instance.activeTrainingGroups[index].startDate;
+    DateTime? endDate = AppData.instance.activeTrainingGroups[index].endDate;
+
+    List<DataColumn> header = _buildHeader(startDate, []);
+    return DataTable(
+      headingRowHeight: 30,
+      horizontalMargin: 10,
+      headingRowColor: WidgetStateColor.resolveWith((states) => c.lonuBlauw),
+      columnSpacing: colSpace,
+      dataRowMinHeight: 15,
+      dataRowMaxHeight: 30,
+      columns: header,
+      rows: _buildDataRows(
+          headerLength: header.length, startDate: startDate, endDate: endDate!),
     );
   }
 
@@ -149,6 +221,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     result.add(DataColumn(
         label: Text(trainingText,
             style: const TextStyle(fontStyle: FontStyle.italic))));
+
+    if (useGroupNames.isEmpty) {
+      useGroupNames.addAll(groupNames);
+    }
 
     for (String groupName in useGroupNames) {
       result.add(DataColumn(
@@ -173,17 +249,27 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
   //------------------------------
-  List<DataRow> _buildDataRows(int headerLength) {
+  List<DataRow> _buildDataRows(
+      {required int headerLength,
+      required DateTime startDate,
+      required DateTime endDate}) {
     List<DataRow> result = [];
 
     _spreadSheet.rows.sort((a, b) => a.date.compareTo(b.date));
 
     for (SheetRow fsRow in _spreadSheet.rows) {
+      if (fsRow.date.isBefore(startDate) || fsRow.date.isAfter(endDate)) {
+        continue;
+      }
+
       WidgetStateColor col = _getRowColor(fsRow);
 
-      List<DataCell> cells = _buildDataCells(fsRow);
-      if (cells.length < headerLength) {
-        for (int i = 0; i < headerLength - cells.length; i++) {
+      List<DataCell> cells =
+          _buildDataCells(row: fsRow, startDate: startDate, endDate: endDate);
+      int cellLength = cells.length;
+
+      if (cellLength < headerLength) {
+        for (int i = 0; i < headerLength - cellLength; i++) {
           cells.add(DataCell(SizedBox(
               width: 60,
               height: 20,
@@ -218,7 +304,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
   //------------------------------
-  List<DataCell> _buildDataCells(SheetRow row) {
+  List<DataCell> _buildDataCells(
+      {required SheetRow row,
+      required DateTime startDate,
+      required DateTime endDate}) {
     List<DataCell> result = [];
 
     result.add(_buildDayCell(row));
