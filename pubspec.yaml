@@ -40,7 +40,7 @@ dependencies:
   cloud_functions: ^7.0.1
 
   collection: any
-  material_ui: any
+  material_ui: ^1.13.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
