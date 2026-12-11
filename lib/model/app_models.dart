@@ -344,14 +344,32 @@ class Trainer {
   int getAvailableAt({required DateTime date, required String groupName}) {
     int prefDayValue = _getAvailablePrefValueForWeekday(date: date);
     int prefGroupValue = _getAvailablePrefValueForGroup(groupName: groupName);
-    int prefSchemaValue = _getAvailableSchemaValue(date: date);
-    List<int> values = [prefDayValue, prefGroupValue, prefSchemaValue];
+    int schemaValue = _getAvailableSchemaValue(date: date);
+    List<int> values = [prefDayValue, prefGroupValue, schemaValue];
     if (values.contains(0)) {
       return 0;
     } else if (values.contains(2)) {
       return 2;
     } else {
       return 1;
+    }
+  }
+
+  /// Returns the reason why a trainer is not available.
+  String getNotAvailableReason(
+      {required DateTime date, required String groupName}) {
+    int prefDayValue = _getAvailablePrefValueForWeekday(date: date);
+    int prefGroupValue = _getAvailablePrefValueForGroup(groupName: groupName);
+    int schemaValue = _getAvailableSchemaValue(date: date);
+
+    if (schemaValue != 1) {
+      return NotAvailableReason.schema.reason;
+    } else if (prefDayValue != 1) {
+      return NotAvailableReason.prefDay.reason;
+    } else if (prefGroupValue != 1) {
+      return NotAvailableReason.prefGroep.reason;
+    } else {
+      return '';
     }
   }
 

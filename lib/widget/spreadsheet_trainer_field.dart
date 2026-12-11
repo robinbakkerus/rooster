@@ -221,13 +221,25 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
 
   /// Builds a dropdown item for the given trainer.
   void _buildTrainerItems(Trainer trainer, List<DropdownItem<Widget>> items) {
-    int available = _isTrainerAlreadyScheduledThisDay(trainer: trainer)
-        ? 0
-        : trainer.getAvailableAt(
-            date: widget.sheetRow.date, groupName: widget.groupName);
+    //assume
+    String reason = NotAvailableReason.isAvailable.reason;
+    int available = TrainerAvailable.yes.code;
+
+    bool alreadyScheduled = _isTrainerAlreadyScheduledThisDay(trainer: trainer);
+    if (alreadyScheduled) {
+      reason = NotAvailableReason.alreadyScheduled.reason;
+      available = TrainerAvailable.no.code;
+    } else {
+      available = trainer.getAvailableAt(
+          date: widget.sheetRow.date, groupName: widget.groupName);
+      reason = (available != TrainerAvailable.yes.code)
+          ? trainer.getNotAvailableReason(
+              date: widget.sheetRow.date, groupName: widget.groupName)
+          : NotAvailableReason.isAvailable.reason;
+    }
 
     Widget trainerWidget =
-        _buildListItem(available: available, trainer: trainer);
+        _buildListItem(available: available, trainer: trainer, reason: reason);
 
     items.add(
       DropdownItem(
@@ -239,7 +251,10 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
   }
 
   /// Builds a dropdown row showing the trainer name and availability.
-  Widget _buildListItem({required int available, required Trainer trainer}) {
+  Widget _buildListItem(
+      {required int available,
+      required Trainer trainer,
+      required String reason}) {
     return Row(children: [
       wh.horSpace(5),
       SizedBox(
@@ -247,7 +262,7 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
           child: Text(trainer.firstName(),
               style: TextStyle(fontSize: 16, color: Colors.black))),
       wh.horSpace(5),
-      wh.buildAvailableWidget(available),
+      wh.buildAvailableWidget(value: available, reason: reason),
       wh.horSpace(5),
     ]);
   }

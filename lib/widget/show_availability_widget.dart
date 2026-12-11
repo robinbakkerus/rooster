@@ -124,7 +124,11 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
       avail = 1;
     }
 
-    Widget cicle = wh.buildAvailableWidget(avail);
+    String reason = (avail != 1)
+        ? trainer.getNotAvailableReason(date: date, groupName: '*')
+        : '';
+
+    Widget cicle = wh.buildAvailableWidget(value: avail, reason: reason);
 
     return DataCell(Center(child: cicle));
   }
@@ -172,7 +176,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
     List<DataCell> rowCells = [];
     for (String groupName in groupNames) {
       int prefValue = widget.trainer.getPrefValue(paramName: groupName);
-      rowCells.add(DataCell(wh.buildAvailableWidget(prefValue)));
+      rowCells.add(DataCell(wh.buildAvailableWidget(value: prefValue)));
     }
 
     List<DataRow> result = [];
@@ -184,7 +188,7 @@ class _ShowAvailabilityWidgetState extends State<ShowAvailabilityWidget>
     List<DataCell> rowCells = [];
     for (String day in dayNames) {
       int prefValue = widget.trainer.getPrefValue(paramName: day);
-      rowCells.add(DataCell(wh.buildAvailableWidget(prefValue)));
+      rowCells.add(DataCell(wh.buildAvailableWidget(value: prefValue)));
     }
 
     List<DataRow> result = [];

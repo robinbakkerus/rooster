@@ -11,6 +11,26 @@ enum Groep {
   zomer;
 }
 
+enum NotAvailableReason {
+  isAvailable('Beschikbaar'),
+  schema('Kan niet op die dag'),
+  prefDay('Deze dag zit NIET in voorkeur dagen'),
+  prefGroep('Deze groep zit NIET in voorkeur groepen'),
+  alreadyScheduled('Al ingedeeld die dag');
+
+  const NotAvailableReason(this.reason);
+  final String reason;
+}
+
+enum TrainerAvailable {
+  yes(1),
+  no(0),
+  ifNededed(2);
+
+  const TrainerAvailable(this.code);
+  final int code;
+}
+
 class AppConstants {
   final Color lightYellow = const Color(0xffF4E9CA);
   final Color lightGeen = const Color(0xffE3ECE3);

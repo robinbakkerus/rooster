@@ -374,19 +374,22 @@ class WidgetHelper {
 
   //-------------------------------
   /// Builds a colored availability indicator for the given preference value.
-  Widget buildAvailableWidget(int value) {
+  Widget buildAvailableWidget({required int value, String reason = ''}) {
     Color col = value == 0
         ? Colors.red
         : value == 1
             ? Colors.green
             : Colors.orange; //value == 2
 
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: col,
+    return Tooltip(
+      message: reason,
+      child: Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: col,
+        ),
       ),
     );
   }
