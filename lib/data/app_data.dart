@@ -75,8 +75,8 @@ class AppData {
     _originalSpreadSheet = spreadSheet.clone();
   }
 
-  void updateSpreadsheet(SpreadSheet spreadSheet) {
-    _spreadSheet = spreadSheet;
+  void updateSpreadsheet(SpreadSheet updatedSpreadSheet) {
+    _spreadSheet = updatedSpreadSheet.clone();
     if (_spreadSheet != getOriginalpreadsheet()) {
       _spreadSheet.status = SpreadsheetStatus.dirty;
     }
