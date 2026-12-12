@@ -292,10 +292,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   // Add placeholder cells for missing table columns.
   void _addDummyCells(int headerLength, int cellLength, List<DataCell> cells) {
     for (int i = 0; i < headerLength - cellLength; i++) {
-      cells.add(DataCell(SizedBox(
-          width: 60,
-          height: 20,
-          child: Container(color: const Color.fromARGB(255, 170, 194, 206)))));
+      cells.add(DataCell(wh.buildDummyDataCell()));
     }
   }
 
@@ -339,13 +336,17 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     List<String> groupNames =
         SpreadsheetGenerator.instance.getGroupNames(row.date);
 
-    if (!row.isExtraRow) {
+    if (AppHelper.instance.isDateExcluded(row.date)) {
+      for (int i = 0; i < groupNames.length; i++) {
+        result.add(DataCell(wh.buildDummyDataCell()));
+      }
+    } else if (!row.isExtraRow) {
       for (int i = 0; i < groupNames.length; i++) {
         result.add(_buildTrainerCell(row, groupNames[i]));
       }
     } else {
       for (int i = 0; i < groupNames.length; i++) {
-        result.add(const DataCell(Text('')));
+        result.add(DataCell(wh.buildDummyDataCell()));
       }
     }
 

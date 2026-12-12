@@ -407,4 +407,11 @@ class WidgetHelper {
       return null;
     }
   }
+
+  /// Builds a dummy data cell with a disabled-looking icon.
+  Widget buildDummyDataCell() {
+    return Opacity(
+        opacity: 0.5,
+        child: Center(child: Icon(Icons.close, color: Colors.red, size: 16)));
+  }
 }

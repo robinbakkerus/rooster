@@ -59,22 +59,30 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
       }
 
       return InkWell(
-        onTap: _isEditable() ? () => _dialogBuilder(context) : null,
-        child: Container(
-            decoration: _isEditable()
-                ? BoxDecoration(
-                    border: Border.all(width: 0.1, color: Colors.grey))
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
-              child: Text(
-                text,
-                overflow: TextOverflow.ellipsis,
-              ),
-            )),
-      );
+          onTap: _isEditable() ? () => _dialogBuilder(context) : null,
+          child: Container(
+              decoration: _isEditable()
+                  ? BoxDecoration(
+                      border: Border.all(width: 0.2, color: Colors.grey))
+                  : null,
+              child: _buildInkWellChild(_isEditable(), text)));
     } else {
       return Container();
+    }
+  }
+
+  //--------------------------------
+  Widget _buildInkWellChild(bool isEditable, String text) {
+    if (isEditable) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
+        child: Text(
+          text,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+    } else {
+      return wh.buildDummyDataCell();
     }
   }
 
