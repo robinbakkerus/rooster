@@ -222,6 +222,11 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
         label: Text(trainingText,
             style: const TextStyle(fontStyle: FontStyle.italic))));
 
+    //if we a summer training, we remove last column 'zamo'
+    if (groupNames.length == 2) {
+      groupNames.removeLast();
+    }
+
     if (useGroupNames.isEmpty) {
       useGroupNames.addAll(groupNames);
     }
@@ -268,21 +273,39 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
           _buildDataCells(row: fsRow, startDate: startDate, endDate: endDate);
       int cellLength = cells.length;
 
-      if (cellLength < headerLength) {
-        for (int i = 0; i < headerLength - cellLength; i++) {
-          cells.add(DataCell(SizedBox(
-              width: 60,
-              height: 20,
-              child:
-                  Container(color: const Color.fromARGB(255, 170, 194, 206)))));
-        }
+      if (cellLength == headerLength) {
+        // do nothing.
+      } else if (cellLength < headerLength) {
+        _addDummyCells(headerLength, cellLength, cells);
+      } else if (cellLength > headerLength) {
+        _moveLeftZamoCell(date: fsRow.date, cells: cells);
       }
+
       DataRow dataRow = DataRow(cells: cells, color: col);
 
       result.add(dataRow);
     }
 
     return result;
+  }
+
+  // Add placeholder cells for missing table columns.
+  void _addDummyCells(int headerLength, int cellLength, List<DataCell> cells) {
+    for (int i = 0; i < headerLength - cellLength; i++) {
+      cells.add(DataCell(SizedBox(
+          width: 60,
+          height: 20,
+          child: Container(color: const Color.fromARGB(255, 170, 194, 206)))));
+    }
+  }
+
+  // Add placeholder cells for missing table columns.
+  void _moveLeftZamoCell(
+      {required DateTime date, required List<DataCell> cells}) {
+    if (date.weekday == DateTime.saturday) {
+      cells[2] = cells[3];
+    }
+    cells.removeLast();
   }
 
   //------------------------------
