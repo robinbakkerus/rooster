@@ -136,7 +136,7 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
   //----------------------------------
   DataCell _buildGroupDataCell(
       int rowIndex, String groupName, DateTime dateTime) {
-    AvailableCounts cnts =
+    TrainerAvailableCounts cnts =
         AppHelper.instance.getAvailableCounts(rowIndex, groupName, dateTime);
 
     String text = _getSummaryFormattedCounts(cnts,
@@ -159,14 +159,14 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
     ));
   }
 
-  String _getSummaryFormattedCounts(AvailableCounts cnts,
+  String _getSummaryFormattedCounts(TrainerAvailableCounts cnts,
       {required rowIndex, required String groupName}) {
     String result = '${(cnts.available + cnts.availableBnye).length}, '
         '${(cnts.ifNeeded + cnts.ifNeededBnye).length}, ${cnts.notAvailable.length}';
     return result;
   }
 
-  Color _buildAvailFieldColor(AvailableCounts cnts) {
+  Color _buildAvailFieldColor(TrainerAvailableCounts cnts) {
     if (cnts.available.isNotEmpty) {
       return c.orange;
     } else if (cnts.available.isEmpty && cnts.ifNeeded.isEmpty) {
@@ -209,7 +209,7 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
   }
 
   Widget _buildAvailDetail(int rowIndex, String groupName, DateTime date) {
-    AvailableCounts cnts =
+    TrainerAvailableCounts cnts =
         AppHelper.instance.getAvailableCounts(rowIndex, groupName, date);
 
     List<Widget> colWidgets = [];

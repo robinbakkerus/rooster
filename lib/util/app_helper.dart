@@ -125,7 +125,7 @@ class AppHelper with AppMixin {
   }
 
   ///----------------------------------------//------------------
-  AvailableCounts getAvailableCounts(
+  TrainerAvailableCounts getAvailableCounts(
       int rowIndex, String groupName, DateTime dateTime) {
     try {
       int groupIndex =
@@ -146,7 +146,7 @@ class AppHelper with AppMixin {
       FirestoreHelper.instance.handleError(ex, stackTrace);
     }
 
-    return AvailableCounts(date: dateTime);
+    return TrainerAvailableCounts(date: dateTime);
   }
 
   ///-----------------

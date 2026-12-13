@@ -590,10 +590,10 @@ class TrainerData {
 
 ///---------------------------
 
-class AvailableCounts {
+class TrainerAvailableCounts {
   final DateTime date;
 
-  AvailableCounts({required this.date}) {
+  TrainerAvailableCounts({required this.date}) {
     available = [];
     availableBnye = [];
     ifNeeded = [];
@@ -642,12 +642,12 @@ class AvailableCounts {
 ///if needed, and not available trainers for that date.
 class Available {
   DateTime date;
-  List<AvailableCounts> counts =
+  List<TrainerAvailableCounts> counts =
       []; // the number corresponds with the nummber of trainingroups
 
   Available({required this.date, required int groupCount}) {
     for (int i = 0; i < groupCount; i++) {
-      counts.add(AvailableCounts(date: date));
+      counts.add(TrainerAvailableCounts(date: date));
     }
   }
 
@@ -868,7 +868,8 @@ class SheetRow {
 class RowCell {
   final int rowIndex;
   final int colIndex;
-  AvailableCounts availableCounts = AvailableCounts(date: DateTime.now());
+  TrainerAvailableCounts availableCounts =
+      TrainerAvailableCounts(date: DateTime.now());
   List<TrainerPlanningRank> trainerRanks = [];
   Trainer _trainer = Trainer.empty();
   String text = '';

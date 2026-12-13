@@ -264,7 +264,8 @@ class SpreadsheetGenerator with AppMixin {
     available.counts = [];
 
     for (String groepName in groupNames) {
-      AvailableCounts availableCounts = AvailableCounts(date: date);
+      TrainerAvailableCounts availableCounts =
+          TrainerAvailableCounts(date: date);
 
       for (Trainer trainer in _getTrainersForGroup(groepName)) {
         TrainerSchema trainerSchema = getSchemaFromAllTrainerData(trainer);
@@ -287,7 +288,7 @@ class SpreadsheetGenerator with AppMixin {
   }
 
   void _genCountsEmptySchema(int groupPref, int dayPref,
-      AvailableCounts availableCounts, Trainer trainer) {
+      TrainerAvailableCounts availableCounts, Trainer trainer) {
     if (groupPref == 2 || dayPref == 2) {
       availableCounts.ifNeededBnye.add(trainer);
     } else if (groupPref == 1 && dayPref == 1) {
@@ -298,7 +299,7 @@ class SpreadsheetGenerator with AppMixin {
   }
 
   void _genCountsForEnteredSchema(TrainerSchema trainerSchema, int day,
-      AvailableCounts availableCounts, Trainer trainer, int groupPref) {
+      TrainerAvailableCounts availableCounts, Trainer trainer, int groupPref) {
     AvailableData? availableData = trainerSchema.trainerAvailableList
         .firstWhereOrNull((e) => e.day == day);
 
@@ -326,7 +327,7 @@ class SpreadsheetGenerator with AppMixin {
         groupIndex >= 0) {
       LogHelper().doLog('******** dag ${date.day}  $groupName ********');
 
-      AvailableCounts cnts =
+      TrainerAvailableCounts cnts =
           _spreadSheet.rows[rowNr].rowCells[groupIndex].availableCounts;
 
       List<TrainerPlanningRank> possibleTrainerRanks =
@@ -365,7 +366,7 @@ class SpreadsheetGenerator with AppMixin {
 
 //-----------------------
   List<TrainerPlanningRank> _getPossibleTrainers(
-      AvailableCounts cnts, DateTime date, String groupName) {
+      TrainerAvailableCounts cnts, DateTime date, String groupName) {
     List<TrainerPlanningRank> result = [];
 
     List<Trainer> trainerList = [];
@@ -475,7 +476,7 @@ class SpreadsheetGenerator with AppMixin {
     for (int rowIndex = rowNr;
         rowIndex < _spreadSheet.rows.length;
         rowIndex++) {
-      AvailableCounts cnts =
+      TrainerAvailableCounts cnts =
           _spreadSheet.rows[rowIndex].rowCells[groupIndex].availableCounts;
       for (TrainerPlanningRank tw in trainerPlanRankList) {
         Trainer trainer = tw.trainer;
@@ -580,7 +581,7 @@ class SpreadsheetGenerator with AppMixin {
   int _countDaysAvalaible(Trainer trainer,
       {required int rowNr,
       required int groupIndex,
-      required AvailableCounts cnts}) {
+      required TrainerAvailableCounts cnts}) {
     int result = 0;
 
     if (cnts.available.contains(trainer) ||
