@@ -161,15 +161,15 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
 
   String _getSummaryFormattedCounts(AvailableCounts cnts,
       {required rowIndex, required String groupName}) {
-    String result = '${(cnts.trainerAvailable + cnts.availableBnye).length}, '
+    String result = '${(cnts.available + cnts.availableBnye).length}, '
         '${(cnts.ifNeeded + cnts.ifNeededBnye).length}, ${cnts.notAvailable.length}';
     return result;
   }
 
   Color _buildAvailFieldColor(AvailableCounts cnts) {
-    if (cnts.trainerAvailable.isNotEmpty) {
+    if (cnts.available.isNotEmpty) {
       return c.orange;
-    } else if (cnts.trainerAvailable.isEmpty && cnts.ifNeeded.isEmpty) {
+    } else if (cnts.available.isEmpty && cnts.ifNeeded.isEmpty) {
       return c.lightOrange;
     }
     return c.lightGeen;
@@ -222,7 +222,7 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
     ));
     colWidgets.add(_horLine());
 
-    for (Trainer trainer in cnts.trainerAvailable) {
+    for (Trainer trainer in cnts.available) {
       Widget w = Text(trainer.firstName());
       colWidgets.add(w);
     }
