@@ -264,7 +264,8 @@ class SpreadsheetGenerator with AppMixin {
     available.counts = [];
 
     for (String groepName in groupNames) {
-      AvailableCounts availableCounts = AvailableCounts(date: date);
+      AvailableCounts availableCounts =
+          AvailableCounts.AvailableTrainerCounts(date: date);
 
       for (Trainer trainer in _getTrainersForGroup(groepName)) {
         TrainerSchema trainerSchema = getSchemaFromAllTrainerData(trainer);
@@ -470,16 +471,21 @@ class SpreadsheetGenerator with AppMixin {
   ///-- if trainer is not available future days its score goes up
   void _applyDaysAvailable(List<TrainerPlanningRank> trainerPlanRankList,
       {required int rowNr, required int groupIndex}) {
-    AvailableCounts cnts =
-        _spreadSheet.rows[rowNr].rowCells[groupIndex].availableCounts;
+    int value = 0;
 
-    for (TrainerPlanningRank tw in trainerPlanRankList) {
-      Trainer trainer = tw.trainer;
-      int value = _countDaysAvalaible(trainer,
-          rowNr: rowNr, groupIndex: groupIndex, cnts: cnts);
+    for (int rowIndex = rowNr;
+        rowIndex < _spreadSheet.rows.length;
+        rowIndex++) {
+      AvailableCounts cnts =
+          _spreadSheet.rows[rowIndex].rowCells[groupIndex].availableCounts;
+      for (TrainerPlanningRank tw in trainerPlanRankList) {
+        Trainer trainer = tw.trainer;
+        value += _countDaysAvalaible(trainer,
+            rowNr: rowNr, groupIndex: groupIndex, cnts: cnts);
 
-      if (value > 0) {
-        _adjustPlanRank(tw, value * 2, '_applyDaysAvailable');
+        if (value > 0) {
+          _adjustPlanRank(tw, value * 2, '_applyDaysAvailable');
+        }
       }
     }
   }

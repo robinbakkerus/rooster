@@ -302,7 +302,8 @@ class AppController {
         if (available.counts.length > c) {
           cell.availableCounts = available.counts[c];
         } else {
-          cell.availableCounts = AvailableCounts(date: row.date);
+          cell.availableCounts =
+              AvailableCounts.AvailableTrainerCounts(date: row.date);
         }
         row.rowCells.add(cell);
       }
