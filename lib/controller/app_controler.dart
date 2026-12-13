@@ -286,7 +286,7 @@ class AppController {
         ? SpreadsheetStatus.active
         : SpreadsheetStatus.underConstruction;
 
-    List<Available> availableList =
+    List<TrainerAvailable> availableList =
         SpreadsheetGenerator.instance.generateAvailableTrainersCounts();
 
     for (int r = 0; r < fsSpreadsheet.rows.length; r++) {
@@ -298,7 +298,7 @@ class AppController {
       for (int c = 0; c < fsRow.rowCells.length; c++) {
         RowCell cell = RowCell(rowIndex: r, colIndex: c);
         cell.text = fsRow.rowCells[c];
-        Available available = _getAvailable(availableList, row.date);
+        TrainerAvailable available = _getAvailable(availableList, row.date);
         if (available.counts.length > c) {
           cell.availableCounts = available.counts[c];
         } else {
@@ -319,10 +319,12 @@ class AppController {
   /// If no such Available can be found, an Available with an empty countList
   /// is returned, with a length of active groupnames
 
-  Available _getAvailable(List<Available> availableList, DateTime date) {
-    Available? result = availableList.firstWhereOrNull((e) => e.date == date);
+  TrainerAvailable _getAvailable(
+      List<TrainerAvailable> availableList, DateTime date) {
+    TrainerAvailable? result =
+        availableList.firstWhereOrNull((e) => e.date == date);
     int count = SpreadsheetGenerator.instance.getGroupNames(date).length;
-    return result ?? Available(date: date, groupCount: count);
+    return result ?? TrainerAvailable(date: date, groupCount: count);
   }
 
   ///--------------------

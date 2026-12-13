@@ -45,8 +45,8 @@ class SpreadsheetGenerator with AppMixin {
   }
 
   //-------------------------------
-  List<Available> generateAvailableTrainersCounts() {
-    List<Available> result = [];
+  List<TrainerAvailable> generateAvailableTrainersCounts() {
+    List<TrainerAvailable> result = [];
 
     for (int i = 0; i < AppData.instance.getActiveDates().length; i++) {
       DateTime date = AppData.instance.getActiveDates()[i];
@@ -231,12 +231,12 @@ class SpreadsheetGenerator with AppMixin {
   ///--------------------------------
   /// build rows and first fill the spreadsheet with available trainer data
   List<SheetRow> _generateSheetRows() {
-    List<Available> availableList =
+    List<TrainerAvailable> availableList =
         SpreadsheetGenerator.instance.generateAvailableTrainersCounts();
 
     List<SheetRow> result = [];
     int rowIdx = 0;
-    for (Available avail in availableList) {
+    for (TrainerAvailable avail in availableList) {
       SheetRow sheetRow =
           SheetRow(date: avail.date, rowIndex: rowIdx, isExtraRow: false);
 
@@ -258,9 +258,10 @@ class SpreadsheetGenerator with AppMixin {
   }
 
   //--- here we fill which trainers are (not) available.
-  Available _genAvailableCountsForDate(DateTime date) {
+  TrainerAvailable _genAvailableCountsForDate(DateTime date) {
     List<String> groupNames = getGroupNames(date);
-    Available available = Available(date: date, groupCount: groupNames.length);
+    TrainerAvailable available =
+        TrainerAvailable(date: date, groupCount: groupNames.length);
     available.counts = [];
 
     for (String groepName in groupNames) {

@@ -640,12 +640,12 @@ class TrainerAvailableCounts {
 ///------------------------------------------
 ///this container class is used to store the available trainers for a given date, and the counts of available,
 ///if needed, and not available trainers for that date.
-class Available {
+class TrainerAvailable {
   DateTime date;
   List<TrainerAvailableCounts> counts =
       []; // the number corresponds with the nummber of trainingroups
 
-  Available({required this.date, required int groupCount}) {
+  TrainerAvailable({required this.date, required int groupCount}) {
     for (int i = 0; i < groupCount; i++) {
       counts.add(TrainerAvailableCounts(date: date));
     }
@@ -660,7 +660,7 @@ class Available {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Available && other.date == date;
+    return other is TrainerAvailable && other.date == date;
   }
 
   @override
