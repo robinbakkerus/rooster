@@ -231,16 +231,16 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
   void _buildTrainerItems(Trainer trainer, List<DropdownItem<Widget>> items) {
     //assume
     String reason = NotAvailableReason.isAvailable.reason;
-    int available = TrainerAvailable.yes.code;
+    int available = TrainerAvailableEnum.yes.code;
 
     bool alreadyScheduled = _isTrainerAlreadyScheduledThisDay(trainer: trainer);
     if (alreadyScheduled) {
       reason = NotAvailableReason.alreadyScheduled.reason;
-      available = TrainerAvailable.no.code;
+      available = TrainerAvailableEnum.no.code;
     } else {
       available = trainer.getAvailableAt(
           date: widget.sheetRow.date, groupName: widget.groupName);
-      reason = (available != TrainerAvailable.yes.code)
+      reason = (available != TrainerAvailableEnum.yes.code)
           ? trainer.getNotAvailableReason(
               date: widget.sheetRow.date, groupName: widget.groupName)
           : NotAvailableReason.isAvailable.reason;

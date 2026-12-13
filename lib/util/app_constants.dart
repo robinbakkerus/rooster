@@ -22,12 +22,12 @@ enum NotAvailableReason {
   final String reason;
 }
 
-enum TrainerAvailable {
+enum TrainerAvailableEnum {
   yes(1),
   no(0),
   ifNededed(2);
 
-  const TrainerAvailable(this.code);
+  const TrainerAvailableEnum(this.code);
   final int code;
 }
 
