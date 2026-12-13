@@ -264,8 +264,7 @@ class SpreadsheetGenerator with AppMixin {
     available.counts = [];
 
     for (String groepName in groupNames) {
-      AvailableCounts availableCounts =
-          AvailableCounts.AvailableTrainerCounts(date: date);
+      AvailableCounts availableCounts = AvailableCounts(date: date);
 
       for (Trainer trainer in _getTrainersForGroup(groepName)) {
         TrainerSchema trainerSchema = getSchemaFromAllTrainerData(trainer);
