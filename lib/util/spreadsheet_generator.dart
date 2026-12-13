@@ -469,25 +469,55 @@ class SpreadsheetGenerator with AppMixin {
     }
   }
 
-  ///-- if trainer is not available future days its score goes up
+  ///-- The less days a trainer is available in future the more its score goes up
   void _applyDaysAvailable(List<TrainerPlanningRank> trainerPlanRankList,
       {required int rowNr, required int groupIndex}) {
-    int value = 0;
+    SheetRow sheetRow = _spreadSheet.rows[rowNr];
+    _buildFutureAvailablesIfNeeded(
+        year: sheetRow.date.year, month: sheetRow.date.month);
 
-    for (int rowIndex = rowNr;
-        rowIndex < _spreadSheet.rows.length;
-        rowIndex++) {
-      TrainerAvailableCounts cnts =
-          _spreadSheet.rows[rowIndex].rowCells[groupIndex].availableCounts;
-      for (TrainerPlanningRank tw in trainerPlanRankList) {
-        Trainer trainer = tw.trainer;
-        value += _countDaysAvalaible(trainer,
-            rowNr: rowNr, groupIndex: groupIndex, cnts: cnts);
+    for (TrainerPlanningRank trainerRank in trainerPlanRankList) {
+      Trainer trainer = trainerRank.trainer;
 
-        if (value > 0) {
-          _adjustPlanRank(tw, value * 2, '_applyDaysAvailable');
-        }
-      }
+      SheetRow sheetRow = _spreadSheet.rows[rowNr];
+      int maxAvailable = AppData.instance.futureAvailables.maxValues
+              .firstWhereOrNull((e) => e.day == sheetRow.date.day)
+              ?.value ??
+          0;
+      int daysAvailable = AppData.instance.futureAvailables.trainerValues
+              .firstWhereOrNull((e) => e.trainer == trainer)
+              ?.futureValues
+              .firstWhereOrNull((e) => e.day == sheetRow.date.day)
+              ?.value ??
+          0;
+
+      int applyValue = _calcDaysAvailableApplyValue(
+          daysAvailable: daysAvailable, maxAvailable: maxAvailable);
+
+      _adjustPlanRank(trainerRank, applyValue, '_applyDaysAvailable');
+    }
+  }
+
+  ///-- Gets the available counts for a group, or creates empty counts when the cell is missing.
+  TrainerAvailableCounts _getTrainerAvailbleCounts(
+      int rowIndex, int groupIndex) {
+    if (_spreadSheet.rows[rowIndex].rowCells.length > groupIndex) {
+      return _spreadSheet.rows[rowIndex].rowCells[groupIndex].availableCounts;
+    } else {
+      DateTime date = _spreadSheet.rows[rowIndex].date;
+      return TrainerAvailableCounts(date: date);
+    }
+  }
+
+  ///-- Returns the future availability value used to adjust the trainer rank.
+  int _calcDaysAvailableApplyValue(
+      {required int daysAvailable, required int maxAvailable}) {
+    if (maxAvailable > 0) {
+      var score = (maxAvailable - daysAvailable) / maxAvailable;
+      var intScore = (10 * score).toInt();
+      return intScore;
+    } else {
+      return 0;
     }
   }
 
@@ -503,6 +533,72 @@ class SpreadsheetGenerator with AppMixin {
         _adjustPlanRank(tw, value * 2, '_applyAlreadyScheduled');
       }
     }
+  }
+
+  // how often scheduled in the days before, this returns 0 or a negative number!
+  int _getRankForAlreadyScheduledDays(Trainer trainer,
+      {required int rowNr, required String groupName}) {
+    int result = 0;
+
+    int countDays = 0;
+    bool isThursday =
+        _spreadSheet.rows[rowNr].date.weekday == DateTime.thursday;
+
+    for (int prevRowNr = rowNr - 1; prevRowNr >= 0; prevRowNr--) {
+      for (RowCell rowCell in _spreadSheet.rows[prevRowNr].rowCells) {
+        if (!_isThursdayAndPR(prevRowNr, groupName)) {
+          Trainer schedTrainer = rowCell.getTrainer();
+          if (schedTrainer == trainer) {
+            // we do this to prevent that a trainer is scheduled 2 times in 1 week.
+            if (countDays == 0 && isThursday) {
+              result += AppConstants().applyAlreadyScheduledThisWeek;
+            } else {
+              result += AppConstants().applyAlreadyScheduled;
+            }
+          }
+        }
+      }
+      countDays++;
+    }
+
+    return result;
+  }
+
+  void _buildFutureAvailablesIfNeeded({required int year, required int month}) {
+    if (AppData.instance.futureAvailables.year !=
+            AppData.instance.getActiveYear() ||
+        AppData.instance.futureAvailables.month !=
+            AppData.instance.getActiveMonth()) {
+      FutureAvailables futureAvailables =
+          _generateFutureAvailables(year: year, month: month);
+      AppData.instance.futureAvailables = futureAvailables;
+    }
+  }
+
+  ///-- Generates future availability values for all trainers.
+  FutureAvailables _generateFutureAvailables(
+      {required int year, required int month}) {
+    FutureAvailables result = FutureAvailables(year: year, month: month);
+
+    for (Trainer trainer in AppData.instance.getAllTrainers()) {
+      FutureTrainerAvailable futureTrainerAvailable =
+          FutureTrainerAvailable(trainer: trainer);
+      result.trainerValues.add(futureTrainerAvailable);
+      for (int rowNr = 0; rowNr < _spreadSheet.rows.length; rowNr++) {
+        SheetRow sheetRow = _spreadSheet.rows[rowNr];
+        int daysAvailable = _countDaysAvalaible(trainer, rowNr: rowNr);
+
+        FutureAvailableValue futureAvailableValue =
+            FutureAvailableValue(day: sheetRow.date.day, value: daysAvailable);
+        futureTrainerAvailable.futureValues.add(futureAvailableValue);
+
+        int maxAvailable = _countMaxAvailable(rowNr: rowNr);
+        result.maxValues.add(
+            FutureAvailableValue(day: sheetRow.date.day, value: maxAvailable));
+      }
+    }
+
+    return result;
   }
 
   ///-- if trainer reached max training count its score goes down to 0
@@ -537,9 +633,10 @@ class SpreadsheetGenerator with AppMixin {
     }
   }
 
-  void _adjustPlanRank(TrainerPlanningRank tw, int adjustValue, String reason) {
-    LogHelper().logAdjustPlanRank(tw, adjustValue, reason);
-    tw.rank = tw.rank + adjustValue;
+  void _adjustPlanRank(
+      TrainerPlanningRank trainerRank, int adjustValue, String reason) {
+    LogHelper().logAdjustPlanRank(trainerRank, adjustValue, reason);
+    trainerRank.rank = trainerRank.rank + adjustValue;
   }
 
   ///-- how many times this trainer is already scheduled in the days before
@@ -578,52 +675,61 @@ class SpreadsheetGenerator with AppMixin {
 
   // Hoe vaak is deze trainer nog beschikbaar vanaf gegeven row.
   // Hoe vaker beschikbaar hoe groter result, want dan is de kans groter dat hij/zij later alnog wordt ingepland.
-  // Beschikbaar = 2, Indien nodig = 1, Niet beschikbaar = 0
-  int _countDaysAvalaible(Trainer trainer,
-      {required int rowNr,
-      required int groupIndex,
-      required TrainerAvailableCounts cnts}) {
+  // Beschikbaar = 3, Indien nodig = 1, Niet beschikbaar = 0
+  int _countDaysAvalaible(Trainer trainer, {required int rowNr}) {
     int result = 0;
 
-    if (cnts.available.contains(trainer) ||
-        cnts.availableBnye.contains(trainer)) {
-      result += 2;
-    } else if (cnts.ifNeeded.contains(trainer) ||
-        cnts.ifNeededBnye.contains(trainer)) {
-      result += 1;
+    for (int rowIndex = rowNr;
+        rowIndex < _spreadSheet.rows.length;
+        rowIndex++) {
+      SheetRow sheetRow = _spreadSheet.rows[rowIndex];
+      for (int cellIndex = 0;
+          cellIndex < sheetRow.rowCells.length;
+          cellIndex++) {
+        TrainerAvailableCounts cnts =
+            _getTrainerAvailbleCounts(rowIndex, cellIndex);
+        if (cnts.available.contains(trainer) ||
+            cnts.availableBnye.contains(trainer)) {
+          result += 3;
+        } else if (cnts.ifNeeded.contains(trainer) ||
+            cnts.ifNeededBnye.contains(trainer)) {
+          result += 1;
+        }
+      }
+    }
+
+    return result;
+  }
+
+  // Maximum number of available slots from the given row.
+  int _countMaxAvailable({required int rowNr}) {
+    int result = 0;
+
+    for (int i = rowNr; i < _spreadSheet.rows.length; i++) {
+      SheetRow sheetRow = _spreadSheet.rows[i];
+      for (int g = 0; g < sheetRow.rowCells.length; g++) {
+        result += 3;
+      }
     }
 
     return result;
   }
 
   // how often scheduled in the days before, this returns 0 or a negative number!
-  int _getRankForAlreadyScheduledDays(Trainer trainer,
-      {required int rowNr, required String groupName}) {
-    int result = 0;
+  // int _getApplyValueForAlreadyScheduledDays(Trainer trainer,
+  //     {required int rowNr, required String groupName}) {
+  //   int thisDay = _spreadSheet.rows[rowNr].date.day;
+  //   FutureAvailables futureAvailables = AppData.instance.futureAvailables;
+  //   FutureTrainerAvailable futureTrainerAvailable = futureAvailables
+  //       .trainerValues
+  //       .firstWhere((e) => e.trainer.pk == trainer.pk,
+  //           orElse: () => FutureTrainerAvailable(trainer: trainer));
+  //   FutureAvailableValue futureAvailableValue =
+  //       futureTrainerAvailable.futureValues.firstWhere((e) => e.day == thisDay,
+  //           orElse: () => FutureAvailableValue(day: thisDay, value: 0));
 
-    int countDays = 0;
-    bool isThursday =
-        _spreadSheet.rows[rowNr].date.weekday == DateTime.thursday;
-
-    for (int prevRowNr = rowNr - 1; prevRowNr >= 0; prevRowNr--) {
-      for (RowCell rowCell in _spreadSheet.rows[prevRowNr].rowCells) {
-        if (!_isThursdayAndPR(prevRowNr, groupName)) {
-          Trainer schedTrainer = rowCell.getTrainer();
-          if (schedTrainer == trainer) {
-            // we do this to prevent that a trainer is scheduled 2 times in 1 week.
-            if (countDays == 0 && isThursday) {
-              result += AppConstants().applyAlreadyScheduledThisWeek;
-            } else {
-              result += AppConstants().applyAlreadyScheduled;
-            }
-          }
-        }
-      }
-      countDays++;
-    }
-
-    return result;
-  }
+  //   return futureAvailableValue.value;
+  // }
 
   ///-----------------------------
   void _postProcessSpreadsheet() {

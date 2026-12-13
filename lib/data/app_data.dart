@@ -46,6 +46,8 @@ class AppData {
 
   String lastSnackbarMsg = '';
 
+  FutureAvailables futureAvailables = FutureAvailables.empty();
+
   SpreadSheet getSpreadsheet() {
     return _spreadSheet;
   }

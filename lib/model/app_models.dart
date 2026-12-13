@@ -1383,3 +1383,33 @@ class ActiveTrainingGroup {
     required this.startDate,
   });
 }
+
+///---------------------------------------------
+class FutureAvailables {
+  final int year;
+  final int month;
+  final List<FutureTrainerAvailable> trainerValues = [];
+  final List<FutureAvailableValue> maxValues = [];
+
+  FutureAvailables({required this.year, required this.month});
+
+  factory FutureAvailables.empty() {
+    return FutureAvailables(year: 0, month: 0);
+  }
+}
+
+///---------------------------------------------
+class FutureTrainerAvailable {
+  final Trainer trainer;
+  final List<FutureAvailableValue> futureValues = [];
+
+  FutureTrainerAvailable({required this.trainer});
+}
+
+///-------------------------------------------
+class FutureAvailableValue {
+  final int day;
+  final int value;
+
+  FutureAvailableValue({required this.day, required this.value});
+}
