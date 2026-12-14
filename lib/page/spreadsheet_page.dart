@@ -48,7 +48,6 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   @override
   Widget build(BuildContext context) {
-    _dataGrid = _buildGrid(context);
     return Scaffold(
       body: _buildBody(),
       floatingActionButton: _buildFab(),
@@ -57,6 +56,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   //---------------------------------
   Widget _buildBody() {
+    _dataGrid = _buildGrid(context);
     return SingleChildScrollView(
       scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
@@ -139,7 +139,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
     for (int i = 0; i < AppData.instance.activeTrainingGroups.length; i++) {
       // we may have more DataTable(s) !
-      rows.add(_buildSummerDataTable(context, i));
+      Widget? widget = _buildSummerDataTable(context, i);
+      if (widget != null) {
+        rows.add(widget);
+      }
     }
     rows.add(_buildButtons());
 
@@ -190,23 +193,28 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   }
 
   // Builds the DataTable using the start/end date of AppData.instance.activeTrainingGroups[index]
-  Widget _buildSummerDataTable(BuildContext context, int index) {
+  Widget? _buildSummerDataTable(BuildContext context, int index) {
     double colSpace = AppHelper.instance.isWindows() ? 25 : 10;
     DateTime startDate = AppData.instance.activeTrainingGroups[index].startDate;
     DateTime? endDate = AppData.instance.activeTrainingGroups[index].endDate;
 
     List<DataColumn> header = _buildHeader(startDate, []);
-    return DataTable(
-      headingRowHeight: 30,
-      horizontalMargin: 10,
-      headingRowColor: WidgetStateColor.resolveWith((states) => c.lonuBlauw),
-      columnSpacing: colSpace,
-      dataRowMinHeight: 15,
-      dataRowMaxHeight: 30,
-      columns: header,
-      rows: _buildDataRows(
-          headerLength: header.length, startDate: startDate, endDate: endDate!),
-    );
+    List<DataRow> dataRows = _buildDataRows(
+        headerLength: header.length, startDate: startDate, endDate: endDate!);
+    if (dataRows.isNotEmpty) {
+      return DataTable(
+        headingRowHeight: 30,
+        horizontalMargin: 10,
+        headingRowColor: WidgetStateColor.resolveWith((states) => c.lonuBlauw),
+        columnSpacing: colSpace,
+        dataRowMinHeight: 15,
+        dataRowMaxHeight: 30,
+        columns: header,
+        rows: dataRows,
+      );
+    } else {
+      return null;
+    }
   }
 
   //-------------------------

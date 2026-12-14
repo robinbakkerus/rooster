@@ -73,7 +73,7 @@ class _SpreadsheetTrainerColumnState extends State<SpreadsheetTrainerColumn>
 
   //--------------------------------
   Widget _buildInkWellChild(bool isEditable, String text) {
-    if (isEditable) {
+    if (isEditable || text.trim().isNotEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
         child: Text(
