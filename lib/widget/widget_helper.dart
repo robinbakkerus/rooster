@@ -125,6 +125,7 @@ class WidgetHelper {
   void showInfoDialog(BuildContext context,
       {required String title, required String content}) async {
     AlertDialog infoDialog = _buildInfoDialog(
+      context: context,
       title: title,
       content: content,
     );
@@ -207,7 +208,9 @@ class WidgetHelper {
 //----------------------------------
   /// Creates an informational dialog with the supplied title and content.
   AlertDialog _buildInfoDialog(
-      {required String title, required String content}) {
+      {required BuildContext context,
+      required String title,
+      required String content}) {
     return AlertDialog(
       title: Text(title),
       content: SizedBox(
@@ -220,6 +223,12 @@ class WidgetHelper {
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Sluiten'),
+        ),
+      ],
     );
   }
 
@@ -383,12 +392,21 @@ class WidgetHelper {
 
     return Tooltip(
       message: reason,
-      child: Container(
-        width: 20,
-        height: 20,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: col,
+      child: Builder(
+        builder: (context) => GestureDetector(
+          onTap: () => showInfoDialog(
+            context,
+            title: 'Reden',
+            content: reason,
+          ),
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: col,
+            ),
+          ),
         ),
       ),
     );
