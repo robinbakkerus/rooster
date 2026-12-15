@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rooster/admin_pages/manage_trainers.dart';
 import 'package:rooster/admin_pages/manage_training_items.dart';
 import 'package:rooster/admin_pages/manage_special_days.dart';
+import 'package:rooster/admin_pages/send_reminder_mail.dart';
 import 'package:rooster/util/app_mixin.dart';
 
 class SupervisorPage extends StatefulWidget {
@@ -30,14 +31,16 @@ class _SupervisorPageState extends State<SupervisorPage> with AppMixin {
                 onPressed: _manageTrainingItems,
                 child: const Text('Beheer training items')),
             wh.verSpace(10),
+            OutlinedButton(
+                onPressed: _sendReminderMail,
+                child: const Text('Stuur reminder')),
+            wh.verSpace(10),
             wh.popPageButton(context),
           ],
         ),
       ),
     );
   }
-
-  //------------------ private -------------------------
 
   //-----------------------------
   void _manageSpecialDays() async {
@@ -52,5 +55,10 @@ class _SupervisorPageState extends State<SupervisorPage> with AppMixin {
   //-----------------------------
   void _manageTrainingItems() async {
     wh.pushPage(context, const ManageTrainingItems());
+  }
+
+  //-----------------------------
+  void _sendReminderMail() {
+    wh.pushPage(context, SendReminderMail());
   }
 }

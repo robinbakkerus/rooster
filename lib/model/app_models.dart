@@ -429,7 +429,7 @@ class TrainerSchema {
   DateTime? modified;
 
   bool isEmpty() {
-    return id.isEmpty;
+    return id.isEmpty || trainerAvailableList.isEmpty;
   }
 
   TrainerSchema({
