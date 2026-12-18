@@ -363,7 +363,9 @@ class Trainer {
     int schemaValue = _getAvailableSchemaValue(date: date);
 
     if (schemaValue != 1) {
-      return NotAvailableReason.schema.reason;
+      return schemaValue == 0
+          ? NotAvailableReason.schemaNotAvailable.reason
+          : NotAvailableReason.schemaOnlyIfNeeded.reason;
     } else if (prefDayValue != 1) {
       return NotAvailableReason.prefDay.reason;
     } else if (prefGroupValue != 1) {

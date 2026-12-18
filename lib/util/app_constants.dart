@@ -13,7 +13,8 @@ enum Groep {
 
 enum NotAvailableReason {
   isAvailable('Beschikbaar'),
-  schema('Kan niet op die dag'),
+  schemaNotAvailable('Kan niet op die dag'),
+  schemaOnlyIfNeeded('Kan alleen als nodig is'),
   prefDay('Deze dag zit NIET in voorkeur dagen'),
   prefGroep('Deze groep zit NIET in voorkeur groepen'),
   alreadyScheduled('Al ingedeeld die dag');
