@@ -275,6 +275,10 @@ class AppController {
         year: AppData.instance.getActiveYear(),
         month: AppData.instance.getActiveMonth());
 
+    if (AppData.instance.getAllTrainers().isEmpty) {
+      await AppController.instance.getAllTrainerData();
+    }
+
     return fsSpreadsheet != null ? _mapFromFsSpreadsheet(fsSpreadsheet) : null;
   }
 

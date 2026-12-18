@@ -578,7 +578,14 @@ class TrainerData {
   TrainerSchema trainerSchemas = TrainerSchema.empty();
 
   bool isEmpty() {
-    return trainer.accessCode.isEmpty;
+    return trainer.accessCode.isEmpty || trainerSchemas.isEmpty();
+  }
+
+  TrainerData clone() {
+    final result = TrainerData();
+    result.trainer = trainer.clone();
+    result.trainerSchemas = trainerSchemas.clone();
+    return result;
   }
 
   factory TrainerData.empty() {
@@ -608,6 +615,21 @@ class TrainerAvailableCounts {
   List<Trainer> ifNeededBnye = [];
   List<Trainer> notAvailable = [];
   List<Trainer> notAvailableBnye = [];
+
+  TrainerAvailableCounts clone() {
+    final result = TrainerAvailableCounts(date: date);
+    result.available = available.map((trainer) => trainer.clone()).toList();
+    result.availableBnye =
+        availableBnye.map((trainer) => trainer.clone()).toList();
+    result.ifNeeded = ifNeeded.map((trainer) => trainer.clone()).toList();
+    result.ifNeededBnye =
+        ifNeededBnye.map((trainer) => trainer.clone()).toList();
+    result.notAvailable =
+        notAvailable.map((trainer) => trainer.clone()).toList();
+    result.notAvailableBnye =
+        notAvailableBnye.map((trainer) => trainer.clone()).toList();
+    return result;
+  }
 
   List<Trainer> getAllTrainers() {
     List<Trainer> result = [];
@@ -887,7 +909,7 @@ class RowCell {
     RowCell result = RowCell(rowIndex: rowIndex, colIndex: colIndex);
     result.setTrainer(getTrainer());
     result.text = text;
-    result.availableCounts = availableCounts; // we dont need to clone these one
+    result.availableCounts = availableCounts.clone();
     result.trainerRanks = trainerRanks; // and this one
     return result;
   }

@@ -34,8 +34,8 @@ class SpreadsheetGenerator with AppMixin {
   //-------------
   //
   List<Trainer> _getTrainersForGroup(String groupName) {
-    return AppData.instance
-        .getAllTrainers()
+    List<Trainer> allTrainers = AppData.instance.getAllTrainers();
+    return allTrainers
         .where((trainer) => _availableForGroep(trainer, groupName))
         .toList();
   }
@@ -268,7 +268,8 @@ class SpreadsheetGenerator with AppMixin {
       TrainerAvailableCounts availableCounts =
           TrainerAvailableCounts(date: date);
 
-      for (Trainer trainer in _getTrainersForGroup(groepName)) {
+      List<Trainer> trainers = _getTrainersForGroup(groepName);
+      for (Trainer trainer in trainers) {
         TrainerSchema trainerSchema = getSchemaFromAllTrainerData(trainer);
 
         int groupPref = trainer.getPrefValue(paramName: groepName);

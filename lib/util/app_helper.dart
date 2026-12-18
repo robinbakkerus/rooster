@@ -137,8 +137,7 @@ class AppHelper with AppMixin {
           SheetRow sheetRow = spreadsheet.rows[rowIndex];
           if (!sheetRow.isExtraRow &&
               spreadsheet.rows[rowIndex].rowCells.length > groupIndex) {
-            return spreadsheet
-                .rows[rowIndex].rowCells[groupIndex].availableCounts;
+            return sheetRow.rowCells[groupIndex].availableCounts;
           }
         }
       }

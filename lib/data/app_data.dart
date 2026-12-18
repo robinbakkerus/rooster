@@ -66,7 +66,7 @@ class AppData {
   }
 
   void setSpreadsheet(SpreadSheet spreadSheet) {
-    _spreadSheet = spreadSheet;
+    _spreadSheet = spreadSheet.clone();
 
     DateTime spreadsheetDate = getSpreadsheetDate();
     DateTime useDate = spreadsheetDate.copyWith(day: 2);

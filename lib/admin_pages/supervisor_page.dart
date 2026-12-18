@@ -24,9 +24,11 @@ class _SupervisorPageState extends State<SupervisorPage> with AppMixin {
             OutlinedButton(
                 onPressed: _manageSpecialDays,
                 child: const Text('Beheer vakantiedagen/periodes')),
+            wh.verSpace(10),
             OutlinedButton(
                 onPressed: _manageTrainers,
                 child: const Text('Beheer trainers')),
+            wh.verSpace(10),
             OutlinedButton(
                 onPressed: _manageTrainingItems,
                 child: const Text('Beheer training items')),
