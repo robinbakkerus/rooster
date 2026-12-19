@@ -13,9 +13,6 @@ String helpText() {
   } else if (AppData.instance.getSpreadsheet().status ==
       SpreadsheetStatus.old) {
     return _helpOld;
-  } else if (AppData.instance.getSpreadsheet().status ==
-      SpreadsheetStatus.dirty) {
-    return _helpDirty;
   }
   return _helpUnknown;
 }
@@ -49,12 +46,12 @@ Het heeft dan ook geen zin om aanpassingen te maken.
 Dit schema zal op een gegeven moment van de website van Lonu verdwijnen.
 ''';
 
-String _helpDirty = '''
-Aangepast betekend dat er nu openstaande wijzigingen zijn,
-op een schema dat al definitief is.
-Deze wijzigingen moeten nog met Save knop rechtsonder worden opgeslagen.
-Daarna zijn deze wijzigingen ook direct zichtbaar op de website van Lonu.
-''';
+// String _helpDirty = '''
+// Aangepast betekend dat er nu openstaande wijzigingen zijn,
+// op een schema dat al definitief is.
+// Deze wijzigingen moeten nog met Save knop rechtsonder worden opgeslagen.
+// Daarna zijn deze wijzigingen ook direct zichtbaar op de website van Lonu.
+// ''';
 
 String _helpUnknown = '''
 Onbekende status,

@@ -66,8 +66,8 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
 
   //--------------------------------
   Widget? _buildFab() {
-    if (AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty ||
-        AppData.instance.getSpreadsheet().isSaved == false) {
+    bool isSaved = AppData.instance.getSpreadsheet().isSaved;
+    if (_isDirty() || !isSaved) {
       if (!_fabVisible) {
         wh.playWhooshSound();
       }
@@ -87,7 +87,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   bool _isEditable() {
     return (AppData.instance.getSpreadsheet().status ==
             SpreadsheetStatus.opened ||
-        AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty ||
+        _isDirty() ||
         (AppData.instance.getSpreadsheet().status ==
                 SpreadsheetStatus.underConstruction &&
             AppData.instance.getTrainer().isSupervisor()));
@@ -266,7 +266,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       {required int headerLength,
       required DateTime startDate,
       required DateTime endDate}) {
-    List<DataRow> result = [];
+    List<DataRow> dataRows = [];
 
     _spreadSheet.rows.sort((a, b) => a.date.compareTo(b.date));
 
@@ -281,7 +281,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
           _buildDataCells(row: fsRow, startDate: startDate, endDate: endDate);
       int cellLength = cells.length;
 
-      if (cellLength == headerLength) {
+      if (cellLength == headerLength || cellLength == 0) {
         // do nothing.
       } else if (cellLength < headerLength) {
         _addDummyCells(headerLength, cellLength, cells);
@@ -289,12 +289,13 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
         _moveLeftZamoCell(date: fsRow.date, cells: cells);
       }
 
-      DataRow dataRow = DataRow(cells: cells, color: col);
-
-      result.add(dataRow);
+      if (cells.isNotEmpty) {
+        DataRow dataRow = DataRow(cells: cells, color: col);
+        dataRows.add(dataRow);
+      }
     }
 
-    return result;
+    return dataRows;
   }
 
   // Add placeholder cells for missing table columns.
@@ -338,6 +339,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       required DateTime endDate}) {
     List<DataCell> result = [];
 
+    if (!_showThisRow(row)) {
+      return [];
+    }
+
     result.add(_buildDayCell(row));
     result.add(_buildTrainingCell(row));
 
@@ -359,6 +364,11 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     }
 
     return result;
+  }
+
+  //------------------------------------
+  bool _showThisRow(SheetRow row) {
+    return row.date.weekday != DateTime.sunday || row.isExtraRow;
   }
 
   //----------------------------
@@ -417,7 +427,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
   Widget _buildReGenerateButtonIfNeeded() {
     if (AppData.instance.getSpreadsheet().status ==
             SpreadsheetStatus.underConstruction ||
-        AppData.instance.getSpreadsheet().status == SpreadsheetStatus.dirty) {
+        _isDirty()) {
       return OutlinedButton(
           onPressed: _reGenerateSpreadsheet,
           child: const Text('Genereer opnieuw'));
@@ -454,7 +464,7 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
               style: const TextStyle(fontSize: 20, color: Colors.orange)),
         ],
       );
-    } else if (_spreadSheet.status == SpreadsheetStatus.dirty) {
+    } else if (_isDirty()) {
       return Row(
         children: [
           wh.horSpace(40),
@@ -719,5 +729,10 @@ Weet je zeker dat je wijzigingen wilt aanbrengen?
             .rows
             .firstWhereOrNull((e) => e.date == date && e.isExtraRow) !=
         null;
+  }
+
+  bool _isDirty() {
+    bool result = AppData.instance.isSpreadsheetDirty();
+    return result;
   }
 }

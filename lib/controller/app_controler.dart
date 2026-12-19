@@ -251,7 +251,6 @@ class AppController {
       updatedSpreadsheet.isSaved = activeSpreadsheet.isSaved;
     }
 
-    AppData.instance.setSpreadsheet(updatedSpreadsheet);
     AppEvents.fireSpreadsheetReady();
     return updatedSpreadsheet;
   }
@@ -266,6 +265,7 @@ class AppController {
   SpreadSheet _generateTheSpreadsheet() {
     SpreadSheet spreadSheet = SpreadsheetGenerator.instance
         .generateSpreadsheet(AppData.instance.getActiveDate());
+    spreadSheet.isSaved = false;
     return spreadSheet;
   }
 

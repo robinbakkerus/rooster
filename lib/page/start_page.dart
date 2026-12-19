@@ -197,9 +197,6 @@ class _StartPageState extends State<StartPage> {
     } else if (AppData.instance.getSpreadsheet().status ==
         SpreadsheetStatus.opened) {
       result = 'geopend voor wijzigingen';
-    } else if (AppData.instance.getSpreadsheet().status ==
-        SpreadsheetStatus.dirty) {
-      result = 'aangepast';
     }
 
     return result;
@@ -442,7 +439,10 @@ class _StartPageState extends State<StartPage> {
   }
 
   void _gotoSpreadsheet() async {
-    await AppController.instance.generateOrRetrieveSpreadsheet();
+    SpreadSheet spreadSheet =
+        await AppController.instance.generateOrRetrieveSpreadsheet();
+    AppData.instance.setSpreadsheet(spreadSheet);
+
     setState(() {
       _setStackIndex(PageEnum.spreadSheet.code);
       _barTitle = _buildBarTitle();

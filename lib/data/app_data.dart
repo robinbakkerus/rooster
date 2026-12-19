@@ -79,9 +79,6 @@ class AppData {
 
   void updateSpreadsheet(SpreadSheet updatedSpreadSheet) {
     _spreadSheet = updatedSpreadSheet.clone();
-    if (_spreadSheet != getOriginalpreadsheet()) {
-      _spreadSheet.status = SpreadsheetStatus.dirty;
-    }
   }
 
   TrainerData _trainerData = TrainerData.empty();

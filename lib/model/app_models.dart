@@ -47,8 +47,7 @@ enum SpreadsheetStatus {
   old,
   underConstruction,
   active,
-  opened,
-  dirty;
+  opened;
 }
 
 enum TrainingGroupType {
@@ -786,7 +785,7 @@ class SpreadSheet {
   int month = 1;
   SpreadsheetStatus status = SpreadsheetStatus.underConstruction;
   List<SheetRow> rows = [];
-  bool isSaved = false;
+  bool isSaved = true;
 
   void addRow(SheetRow row) {
     rows.add(row);
@@ -803,6 +802,7 @@ class SpreadSheet {
     for (SheetRow row in rows) {
       result.rows.add(row.clone());
     }
+    result.isSaved = isSaved;
     return result;
   }
 
