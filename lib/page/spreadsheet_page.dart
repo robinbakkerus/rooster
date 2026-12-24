@@ -643,7 +643,9 @@ Weet je zeker dat je wijzigingen wilt aanbrengen?
   bool _areProgramFieldSet() {
     List<SheetRow> emptyPrograms = _spreadSheet.rows
         .where((e) =>
-            e.date.weekday != DateTime.saturday && e.trainingText.isEmpty)
+            e.date.weekday != DateTime.saturday &&
+            e.date.weekday != DateTime.sunday &&
+            e.trainingText.isEmpty)
         .toList();
     return emptyPrograms.isEmpty;
   }
