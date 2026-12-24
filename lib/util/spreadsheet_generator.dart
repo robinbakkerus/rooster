@@ -770,7 +770,9 @@ class SpreadsheetGenerator with AppMixin {
     for (SheetRow sheetRow in _spreadSheet.rows) {
       if (AppHelper.instance.isDateExcluded(sheetRow.date)) {
         SpecialDay? excludeDay = AppData.instance.specialDays.excludeDays
-            .firstWhereOrNull((e) => e.dateTime.day == sheetRow.date.day);
+            .firstWhereOrNull((e) =>
+                e.dateTime.day == sheetRow.date.day &&
+                e.dateTime.month == sheetRow.date.month);
         if (excludeDay != null) {
           sheetRow.trainingText = excludeDay.description;
         }

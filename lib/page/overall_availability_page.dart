@@ -107,7 +107,9 @@ class _OverallAvailabilityPageState extends State<OverallAvailabilityPage>
         rowIndex < AppData.instance.getSpreadsheet().rows.length;
         rowIndex++) {
       DateTime dateTime = AppData.instance.getSpreadsheet().rows[rowIndex].date;
-      result.add(DataRow(cells: _buildDataCells(rowIndex, dateTime)));
+      if (dateTime.weekday != DateTime.sunday) {
+        result.add(DataRow(cells: _buildDataCells(rowIndex, dateTime)));
+      }
     }
     return result;
   }
