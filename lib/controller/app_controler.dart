@@ -332,16 +332,18 @@ class AppController {
   }
 
   ///--------------------
-  void finalizeSpreadsheet(SpreadSheet spreadSheet) async {
+  Future<SpreadSheet> finalizeSpreadsheet(SpreadSheet spreadSheet) async {
     FsSpreadsheet fsSpreadsheet =
         SpreadsheetGenerator.instance.mapFsSpreadsheetFrom(spreadSheet);
     fsSpreadsheet.isFinal = true;
     await Dbs.instance.saveFsSpreadsheet(fsSpreadsheet);
     await _mailSpreadsheetIsFinal(spreadSheet);
+    SpreadSheet finalizedSpreadsheet = await generateOrRetrieveSpreadsheet();
+    return finalizedSpreadsheet;
   }
 
   ///--------------------
-  Future<void> updateSpreadsheet(SpreadSheet spreadSheet) async {
+  Future<SpreadSheet> updateSpreadsheet(SpreadSheet spreadSheet) async {
     FsSpreadsheet fsSpreadsheet =
         SpreadsheetGenerator.instance.mapFsSpreadsheetFrom(spreadSheet);
 
@@ -350,8 +352,9 @@ class AppController {
     }
 
     await Dbs.instance.saveFsSpreadsheet(fsSpreadsheet);
-    await generateOrRetrieveSpreadsheet();
+    SpreadSheet updatedSpreadsheet = await generateOrRetrieveSpreadsheet();
     AppEvents.fireSpreadsheetReady();
+    return updatedSpreadsheet;
   }
 
   ///--------------------
@@ -529,14 +532,16 @@ class AppController {
 
   //-------------------------------------
   Future<void> _mailSpreadsheetIsFinal(SpreadSheet spreadSheet) async {
-    for (Trainer trainer in AppData.instance.getAllTrainers()) {
-      String html = _generateSpreadsheetIsFinalHtml(spreadSheet, trainer);
-      List<Trainer> toList = [trainer];
-      await Dbs.instance.sendEmail(
-          toList: toList,
-          ccList: [],
-          subject: 'Trainingschema definitief',
-          html: html);
+    if (AppData.instance.runMode == RunMode.prod) {
+      for (Trainer trainer in AppData.instance.getAllTrainers()) {
+        String html = _generateSpreadsheetIsFinalHtml(spreadSheet, trainer);
+        List<Trainer> toList = [trainer];
+        await Dbs.instance.sendEmail(
+            toList: toList,
+            ccList: [],
+            subject: 'Trainingschema definitief',
+            html: html);
+      }
     }
   }
 

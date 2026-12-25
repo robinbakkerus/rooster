@@ -550,11 +550,13 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
     AppEvents.fireSpreadsheetReady();
   }
 
-  void _makeSpreadsheetFinal(BuildContext context) async {
-    AppController.instance.finalizeSpreadsheet(_spreadSheet);
+  Future<SpreadSheet> _makeSpreadsheetFinal(BuildContext context) async {
+    SpreadSheet finalizedSpreadsheet =
+        await AppController.instance.finalizeSpreadsheet(_spreadSheet);
     AppData.instance.getSpreadsheet().status = SpreadsheetStatus.active;
     AppEvents.fireSpreadsheetReady();
     wh.showSnackbar('Training schema is nu definitief!');
+    return finalizedSpreadsheet;
   }
 
   void _buildDialogSpreadsheetInfo(BuildContext context) {
