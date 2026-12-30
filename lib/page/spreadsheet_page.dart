@@ -322,6 +322,10 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       col = WidgetStateColor.resolveWith((states) => c.lonuExtraDag);
     } else if (AppHelper.instance.isDateExcluded(fsRow.date)) {
       col = WidgetStateColor.resolveWith((states) => c.lonuExtraDag);
+    } else if (_isSpecialeDag(fsRow)) {
+      col = WidgetStateColor.resolveWith((states) => c.lonuSpecialeDag);
+    } else if (_isSpecialeSaturday(fsRow)) {
+      col = WidgetStateColor.resolveWith((states) => c.lonuSpecialeZaterDag);
     } else if (fsRow.date.weekday == DateTime.saturday) {
       col = WidgetStateColor.resolveWith((states) => c.lonuZaterDag);
     } else if (fsRow.date.weekday == DateTime.tuesday) {
@@ -330,6 +334,20 @@ class _SpreadsheetPageState extends State<SpreadsheetPage> with AppMixin {
       col = WidgetStateColor.resolveWith((states) => c.lonuDonderDag);
     }
     return col;
+  }
+
+  //-------------------------------------------------------------
+  bool _isSpecialeDag(SheetRow fsRow) {
+    return fsRow.trainingText.trim().startsWith('*') &&
+        fsRow.trainingText.trim().length > 2 &&
+        (fsRow.date.weekday == DateTime.tuesday ||
+            fsRow.date.weekday == DateTime.thursday);
+  }
+
+  bool _isSpecialeSaturday(SheetRow fsRow) {
+    return fsRow.trainingText.trim().startsWith('*') &&
+        fsRow.trainingText.trim().length > 2 &&
+        fsRow.date.weekday == DateTime.saturday;
   }
 
   //------------------------------
